@@ -8813,6 +8813,33 @@ namespace FOS.Web.UI.Controllers
             }
         }
 
+        private class HousingVisitReportRow
+        {
+            public int VisitID { get; set; }
+            public string CustomerName { get; set; }
+            public string CityName { get; set; }
+            public string Address { get; set; }
+            public string Phone1 { get; set; }
+            public string ArchitectName { get; set; }
+            public string ArchitectNumber { get; set; }
+            public string ContractorName { get; set; }
+            public string ContractorNumber { get; set; }
+            public Nullable<decimal> EstimatedValue { get; set; }
+            public Nullable<System.DateTime> NextVisitDate { get; set; }
+            public Nullable<System.DateTime> CreatedAt { get; set; }
+            public string SaleofficerName { get; set; }
+            public string OffTakeFromOthers { get; set; }
+            public string Scope { get; set; }
+            public string Nature { get; set; }
+            public string ConstructionStage { get; set; }
+            public string PlotSize { get; set; }
+            public string ColorScheme { get; set; }
+            public string SiteWon { get; set; }
+            public string CompititorName { get; set; }
+            public string OnlineOffline { get; set; }
+            public string Remarks { get; set; }
+        }
+
         public void OrderSummary(string StartingDate, string EndingDate, int? DisID, int TID)
         {
             var userID = Convert.ToInt32(Session["UserID"]);
@@ -8943,6 +8970,41 @@ namespace FOS.Web.UI.Controllers
 
                         //var SOID = db.SaleOfficers.Where(x => x.ID == rm.SaleOfficerID).Select(x => x.SORoleID).FirstOrDefault();
 
+                        // Sp_OrderForPDFHousingVisits doesn't select Remarks, and its body isn't
+                        // checked into this repo to safely edit - so Remarks is looked up directly
+                        // from Tbl_HousingVisits (already EF-mapped) by VisitID and merged in here,
+                        // instead of touching the stored procedure.
+                        var visitIds = result.Select(x => x.VisitID).ToList();
+                        var remarksByVisitId = db.Tbl_HousingVisits
+                            .Where(x => visitIds.Contains(x.ID))
+                            .ToDictionary(x => x.ID, x => x.Remarks);
+
+                        List<HousingVisitReportRow> reportRows = result.Select(r => new HousingVisitReportRow
+                        {
+                            VisitID = r.VisitID,
+                            CustomerName = r.CustomerName,
+                            CityName = r.CityName,
+                            Address = r.Address,
+                            Phone1 = r.Phone1,
+                            ArchitectName = r.ArchitectName,
+                            ArchitectNumber = r.ArchitectNumber,
+                            ContractorName = r.ContractorName,
+                            ContractorNumber = r.ContractorNumber,
+                            EstimatedValue = r.EstimatedValue,
+                            NextVisitDate = r.NextVisitDate,
+                            CreatedAt = r.CreatedAt,
+                            SaleofficerName = r.SaleofficerName,
+                            OffTakeFromOthers = r.OffTakeFromOthers,
+                            Scope = r.Scope,
+                            Nature = r.Nature,
+                            ConstructionStage = r.ConstructionStage,
+                            PlotSize = r.PlotSize,
+                            ColorScheme = r.ColorScheme,
+                            SiteWon = r.SiteWon,
+                            CompititorName = r.CompititorName,
+                            OnlineOffline = r.OnlineOffline,
+                            Remarks = remarksByVisitId.ContainsKey(r.VisitID) ? remarksByVisitId[r.VisitID] : null
+                        }).ToList();
 
                         ReportParameter[] prm = new ReportParameter[10];
                         prm[0] = new ReportParameter("DistributorName", "Test");
@@ -8962,7 +9024,7 @@ namespace FOS.Web.UI.Controllers
 
                         ReportViewer1.ReportPath = Server.MapPath("~\\Views\\Reports\\HousingVisit.rdlc");
                         ReportViewer1.EnableExternalImages = true;
-                        ReportDataSource dt1 = new ReportDataSource("DataSet1", result);
+                        ReportDataSource dt1 = new ReportDataSource("DataSet1", reportRows);
 
                         ReportViewer1.SetParameters(prm);
                         ReportViewer1.DataSources.Clear();
