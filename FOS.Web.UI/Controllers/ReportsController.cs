@@ -9101,7 +9101,11 @@ namespace FOS.Web.UI.Controllers
         // Renders one Sales Officer's scorecard to PDF bytes (the same single-SO query
         // and RDLC used by DownloadSalesOfficerKPIScorecard), without touching the
         // Response - shared by both the single-SO download and the "ALL" batch below.
-        private byte[] RenderSalesOfficerKPIScorecardPdf(int soid, DateTime dateFrom, DateTime dateTo, out string errorMessage)
+        // existingConn lets the "ALL" batch share a single already-open connection across
+        // every Sales Officer instead of opening/closing one per SO (one login handshake
+        // per request instead of one per SO, and avoids piling up rapid sequential logins
+        // against the DB login under a Regional Head with many Sales Officers).
+        private byte[] RenderSalesOfficerKPIScorecardPdf(int soid, DateTime dateFrom, DateTime dateTo, out string errorMessage, SqlConnection existingConn = null)
         {
             errorMessage = null;
             byte[] bytes = null;
@@ -9114,15 +9118,27 @@ namespace FOS.Web.UI.Controllers
             var topProducts = new List<SOTopProductRow>();
             var callOutcomes = new List<SOCallOutcomeRow>();
 
-            using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
-            using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
+            SqlConnection ownConn = null;
+            try
             {
+                var conn = existingConn;
+                if (conn == null)
+                {
+                    ownConn = new SqlConnection(db.Database.Connection.ConnectionString);
+                    conn = ownConn;
+                }
+
+                using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
+                {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Add(new SqlParameter("@SOID", SqlDbType.Int) { Value = soid });
                 cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
                 cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
 
-                conn.Open();
+                if (ownConn != null)
+                {
+                    ownConn.Open();
+                }
                 using (var reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
@@ -9206,6 +9222,14 @@ namespace FOS.Web.UI.Controllers
                             Records = Convert.ToInt32(reader["Records"])
                         });
                     }
+                }
+                }
+            }
+            finally
+            {
+                if (ownConn != null)
+                {
+                    ownConn.Dispose();
                 }
             }
 
@@ -9300,15 +9324,19 @@ namespace FOS.Web.UI.Controllers
                     .ToList();
 
                 var pdfByteArrays = new List<byte[]>();
-                foreach (var soid in soIds)
+                using (var sharedConn = new SqlConnection(db.Database.Connection.ConnectionString))
                 {
-                    string soError;
-                    var soBytes = RenderSalesOfficerKPIScorecardPdf(soid, dateFrom, dateTo, out soError);
-                    // An SO with no activity in this range has nothing to show - skip it
-                    // rather than failing the whole batch.
-                    if (soBytes != null)
+                    sharedConn.Open();
+                    foreach (var soid in soIds)
                     {
-                        pdfByteArrays.Add(soBytes);
+                        string soError;
+                        var soBytes = RenderSalesOfficerKPIScorecardPdf(soid, dateFrom, dateTo, out soError, sharedConn);
+                        // An SO with no activity in this range has nothing to show - skip it
+                        // rather than failing the whole batch.
+                        if (soBytes != null)
+                        {
+                            pdfByteArrays.Add(soBytes);
+                        }
                     }
                 }
 

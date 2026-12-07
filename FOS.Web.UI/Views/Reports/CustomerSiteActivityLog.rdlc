@@ -260,7 +260,7 @@
   <TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
   <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="TileTablixDetails1" /></TablixMember><TablixMember><Group Name="TileTablixDetails2" /></TablixMember><TablixMember><Group Name="TileTablixDetails3" /></TablixMember></TablixMembers></TablixRowHierarchy>
   <DataSetName>TileDataSet</DataSetName>
-  <Top>0.8in</Top><Left>0in</Left><Height>1in</Height><Width>7.5in</Width>
+  <Top>0.8in</Top><Left>0in</Left><Height>1.35in</Height><Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border></Style>
 </Tablix>
 <Tablix Name="ProfileTablix">
@@ -647,7 +647,7 @@
   <TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
   <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="ProfileTablixDetails1" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails2" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails3" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails4" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails5" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails6" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails7" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails8" /></TablixMember><TablixMember><Group Name="ProfileTablixDetails9" /></TablixMember></TablixMembers></TablixRowHierarchy>
   <DataSetName>ProfileDataSet</DataSetName>
-  <Top>3.0in</Top><Left>0in</Left><Height>1in</Height><Width>7.5in</Width>
+  <Top>2.35in</Top><Left>0in</Left><Height>2.38in</Height><Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border></Style>
 </Tablix>
 <Tablix Name="OpportunityTablix">
@@ -850,7 +850,7 @@
   <TablixColumnHierarchy><TablixMembers><TablixMember /><TablixMember /><TablixMember /><TablixMember /></TablixMembers></TablixColumnHierarchy>
   <TablixRowHierarchy><TablixMembers><TablixMember><Group Name="OpportunityTablixDetails1" /></TablixMember><TablixMember><Group Name="OpportunityTablixDetails2" /></TablixMember><TablixMember><Group Name="OpportunityTablixDetails3" /></TablixMember><TablixMember><Group Name="OpportunityTablixDetails4" /></TablixMember><TablixMember><Group Name="OpportunityTablixDetails5" /></TablixMember></TablixMembers></TablixRowHierarchy>
   <DataSetName>OpportunityDataSet</DataSetName>
-  <Top>6.2in</Top><Left>0in</Left><Height>1in</Height><Width>7.5in</Width>
+  <Top>4.93in</Top><Left>0in</Left><Height>1.34in</Height><Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border></Style>
 </Tablix>
 <Tablix Name="JourneyTablix">
@@ -1114,9 +1114,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>JourneyDataSet</DataSetName>
-  <Top>8.3in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>6.47in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1572,9 +1570,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>VisitLogDataSet</DataSetName>
-  <Top>11.5in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>7.43in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1967,9 +1963,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>CallDataSet</DataSetName>
-  <Top>15.0in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>8.39in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -2362,9 +2356,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>ClaimDataSet</DataSetName>
-  <Top>17.6in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>9.35in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -2377,11 +2369,11 @@
     <Style><FontFamily>Calibri</FontFamily><FontSize>8pt</FontSize><Color>Gray</Color></Style>
   </TextRun></TextRuns><Style><TextAlign>Right</TextAlign></Style></Paragraph></Paragraphs>
   <rd:DefaultName>FooterNote</rd:DefaultName>
-  <Top>20.2in</Top><Left>0in</Left><Height>0.25in</Height><Width>7.5in</Width>
+  <Top>10.31in</Top><Left>0in</Left><Height>0.25in</Height><Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border><TopBorder><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></TopBorder><PaddingTop>6pt</PaddingTop></Style>
 </Textbox>
         </ReportItems>
-        <Height>20.5in</Height>
+        <Height>11in</Height>
         <Style />
       </Body>
       <Width>7.5in</Width>

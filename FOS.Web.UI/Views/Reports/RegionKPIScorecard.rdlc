@@ -555,9 +555,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TileDataSet</DataSetName>
-  <Top>0.8in</Top>
-  <Left>0in</Left>
-  <Height>2in</Height>
+  <Top>0.8in</Top><Left>0in</Left><Height>1.9in</Height>
   <Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border></Style>
 </Tablix>
@@ -822,9 +820,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopSODataSet</DataSetName>
-  <Top>2.85in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>2.9in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1028,9 +1024,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>CoverageDataSet</DataSetName>
-  <Top>5.75in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>3.86in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1297,9 +1291,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopCustomerDataSet</DataSetName>
-  <Top>7.75in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>4.82in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1503,9 +1495,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>CallOutcomeDataSet</DataSetName>
-  <Top>10.65in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>5.78in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1772,9 +1762,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopProductDataSet</DataSetName>
-  <Top>14.65in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>6.74in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1794,9 +1782,7 @@
     </Paragraph>
   </Paragraphs>
   <rd:DefaultName>FooterNote</rd:DefaultName>
-  <Top>17.55in</Top>
-  <Left>0in</Left>
-  <Height>0.25in</Height>
+  <Top>7.7in</Top><Left>0in</Left><Height>0.25in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1805,7 +1791,7 @@
   </Style>
 </Textbox>
         </ReportItems>
-        <Height>18in</Height>
+        <Height>8.5in</Height>
         <Style />
       </Body>
       <Width>7.5in</Width>

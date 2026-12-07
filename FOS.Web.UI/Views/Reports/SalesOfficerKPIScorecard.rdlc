@@ -561,9 +561,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TileDataSet</DataSetName>
-  <Top>0.8in</Top>
-  <Left>0in</Left>
-  <Height>2in</Height>
+  <Top>0.8in</Top><Left>0in</Left><Height>1.9in</Height>
   <Width>7.5in</Width>
   <Style><Border><Style>None</Style></Border></Style>
 </Tablix>
@@ -765,9 +763,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>CoverageDataSet</DataSetName>
-  <Top>2.85in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>2.9in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1034,9 +1030,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopCustomerAllDataSet</DataSetName>
-  <Top>5.0in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>3.86in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1303,9 +1297,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopCustomerHousingDataSet</DataSetName>
-  <Top>7.9in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>4.82in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1572,9 +1564,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopCustomerTradeDataSet</DataSetName>
-  <Top>10.8in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>5.78in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -1841,9 +1831,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>TopProductDataSet</DataSetName>
-  <Top>13.7in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>6.74in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.75in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -2047,9 +2035,7 @@
     </TablixMembers>
   </TablixRowHierarchy>
   <DataSetName>CallOutcomeDataSet</DataSetName>
-  <Top>16.6in</Top>
-<Left>0in</Left>
-  <Height>1in</Height>
+  <Top>7.7in</Top><Left>0in</Left><Height>0.76in</Height>
   <Width>6.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -2069,9 +2055,7 @@
     </Paragraph>
   </Paragraphs>
   <rd:DefaultName>FooterNote</rd:DefaultName>
-  <Top>19.5in</Top>
-  <Left>0in</Left>
-  <Height>0.25in</Height>
+  <Top>8.66in</Top><Left>0in</Left><Height>0.25in</Height>
   <Width>7.5in</Width>
   <Style>
     <Border><Style>None</Style></Border>
@@ -2080,7 +2064,7 @@
   </Style>
 </Textbox>
         </ReportItems>
-        <Height>20in</Height>
+        <Height>9.5in</Height>
         <Style />
       </Body>
       <Width>7.5in</Width>
