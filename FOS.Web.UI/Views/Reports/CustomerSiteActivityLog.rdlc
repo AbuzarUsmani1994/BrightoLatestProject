@@ -2373,7 +2373,7 @@
   <Style><Border><Style>None</Style></Border><TopBorder><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></TopBorder><PaddingTop>6pt</PaddingTop></Style>
 </Textbox>
         </ReportItems>
-        <Height>14in</Height>
+        <Height>13in</Height>
         <Style />
       </Body>
       <Width>7.5in</Width>

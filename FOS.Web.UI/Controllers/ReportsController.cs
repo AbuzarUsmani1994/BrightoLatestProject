@@ -9117,6 +9117,12 @@ namespace FOS.Web.UI.Controllers
         // data - shared by both the single-SO download (below) and the "ALL" batch,
         // which fetches every SO under a Regional Head in one SP call and splits the
         // result back out per SO rather than calling this SP once per SO.
+        // existingReport lets the "ALL" batch reuse one LocalReport instance (and its
+        // already-parsed RDLC definition, embedded logo included) across every SO in
+        // the loop instead of creating a new one per SO - re-parsing the RDLC from
+        // disk is the dominant cost per render (roughly constant regardless of data
+        // volume), so doing it once instead of once-per-SO is what actually makes the
+        // "ALL" download fast, not the SQL side (already a single fast query).
         private byte[] RenderSalesOfficerKPIScorecardPdfFromData(
             SOKPITile tile,
             List<SOCoverageRow> coverage,
@@ -9124,11 +9130,16 @@ namespace FOS.Web.UI.Controllers
             List<SOTopCustomerRow> topCustomersHousing,
             List<SOTopCustomerRow> topCustomersTrade,
             List<SOTopProductRow> topProducts,
-            List<SOCallOutcomeRow> callOutcomes)
+            List<SOCallOutcomeRow> callOutcomes,
+            LocalReport existingReport = null)
         {
-            var reportViewer = new LocalReport();
-            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
-            reportViewer.EnableExternalImages = true;
+            var reportViewer = existingReport;
+            if (reportViewer == null)
+            {
+                reportViewer = new LocalReport();
+                reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
+                reportViewer.EnableExternalImages = true;
+            }
             reportViewer.DataSources.Clear();
             reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<SOKPITile> { tile }));
             reportViewer.DataSources.Add(new ReportDataSource("CoverageDataSet", coverage));
@@ -9453,6 +9464,13 @@ namespace FOS.Web.UI.Controllers
 
                 var dataBySOID = GetSalesOfficerScorecardDataByHead(regionalHeadId, dateFrom, dateTo);
 
+                // One LocalReport instance for the whole batch - the RDLC definition
+                // (including the embedded letterhead logo) is parsed once here instead
+                // of once per Sales Officer, which is what makes this fast.
+                var sharedReport = new LocalReport();
+                sharedReport.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
+                sharedReport.EnableExternalImages = true;
+
                 var pdfByteArrays = new List<byte[]>();
                 foreach (var data in dataBySOID.Values.Where(d => d.Tile != null).OrderBy(d => d.Tile.SOName))
                 {
@@ -9460,7 +9478,7 @@ namespace FOS.Web.UI.Controllers
                     // rather than failing the whole batch.
                     var soBytes = RenderSalesOfficerKPIScorecardPdfFromData(
                         data.Tile, data.Coverage, data.TopCustomersAll, data.TopCustomersHousing,
-                        data.TopCustomersTrade, data.TopProducts, data.CallOutcomes);
+                        data.TopCustomersTrade, data.TopProducts, data.CallOutcomes, sharedReport);
                     if (soBytes != null)
                     {
                         pdfByteArrays.Add(soBytes);
@@ -9639,10 +9657,9 @@ namespace FOS.Web.UI.Controllers
 
         // Renders one customer's Site Activity Log to PDF bytes, without touching the
         // Response - shared by the (possibly multi-select) download action below.
-        private byte[] RenderCustomerSiteActivityLogPdf(int customerId, DateTime dateFrom, DateTime dateTo, out string errorMessage)
+        private byte[] RenderCustomerSiteActivityLogPdf(int customerId, DateTime dateFrom, DateTime dateTo, out string errorMessage, LocalReport existingReport = null)
         {
             errorMessage = null;
-            byte[] bytes = null;
 
             CSALTile tile = null;
             CSALProfile profile = null;
@@ -9776,9 +9793,34 @@ namespace FOS.Web.UI.Controllers
                 return null;
             }
 
-            var reportViewer = new LocalReport();
-            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\CustomerSiteActivityLog.rdlc");
-            reportViewer.EnableExternalImages = true;
+            return RenderCustomerSiteActivityLogPdfFromData(tile, profile, opportunity, journey, visits, calls, claims, existingReport);
+        }
+
+        // Renders a single customer's activity log to PDF bytes from already-fetched
+        // data - shared by every customer in a multi-select download. existingReport
+        // lets the caller reuse one LocalReport instance (and its already-parsed RDLC
+        // definition, embedded logo included) across every customer instead of
+        // creating a new one per customer - re-parsing the RDLC from disk is the
+        // dominant cost per render (roughly constant regardless of data volume), so
+        // doing it once instead of once-per-customer is what actually makes a
+        // multi-customer download fast, not the SQL side (already a fast query).
+        private byte[] RenderCustomerSiteActivityLogPdfFromData(
+            CSALTile tile,
+            CSALProfile profile,
+            CSALOpportunity opportunity,
+            List<CSALJourneyRow> journey,
+            List<CSALVisitRow> visits,
+            List<CSALCallRow> calls,
+            List<CSALClaimRow> claims,
+            LocalReport existingReport = null)
+        {
+            var reportViewer = existingReport;
+            if (reportViewer == null)
+            {
+                reportViewer = new LocalReport();
+                reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\CustomerSiteActivityLog.rdlc");
+                reportViewer.EnableExternalImages = true;
+            }
             reportViewer.DataSources.Clear();
             reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<CSALTile> { tile }));
             reportViewer.DataSources.Add(new ReportDataSource("ProfileDataSet", new List<CSALProfile> { profile }));
@@ -9792,7 +9834,7 @@ namespace FOS.Web.UI.Controllers
             Warning[] warnings;
             string[] streamIds;
             string contentType, encoding, extension;
-            bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
+            var bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
             return bytes;
         }
 
@@ -9818,11 +9860,19 @@ namespace FOS.Web.UI.Controllers
                     .Select(int.Parse)
                     .ToList();
 
+                // One LocalReport instance for the whole selection - the RDLC
+                // definition (including the embedded letterhead logo) is parsed once
+                // here instead of once per customer, which is what makes a
+                // multi-customer download fast.
+                var sharedReport = new LocalReport();
+                sharedReport.ReportPath = Server.MapPath("~\\Views\\Reports\\CustomerSiteActivityLog.rdlc");
+                sharedReport.EnableExternalImages = true;
+
                 var pdfByteArrays = new List<byte[]>();
                 foreach (var customerId in ids)
                 {
                     string custError;
-                    var custBytes = RenderCustomerSiteActivityLogPdf(customerId, dateFrom, dateTo, out custError);
+                    var custBytes = RenderCustomerSiteActivityLogPdf(customerId, dateFrom, dateTo, out custError, sharedReport);
                     if (custBytes != null)
                     {
                         pdfByteArrays.Add(custBytes);
