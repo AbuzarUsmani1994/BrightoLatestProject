@@ -1,0 +1,167 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href='~/Content/Style/jquery-ui.min.css' rel="stylesheet" />
+
+<!-- BEGIN PAGE HEADER-->
+<div class="row-fluid">
+    <div class="span12">
+        <h3 class="page-title"></h3>
+        <ul class="breadcrumb">
+            <li>
+                <a href="#">Sales Officer KPI Scorecard</a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="row-fluid">
+    <div class="span12">
+        <div class="widget green" style="min-height: 100px;">
+            <div class="widget-title">
+                <h4>Sales Officer KPI Scorecard</h4>
+            </div>
+            <div class="widget-body" style="min-height: 100px;">
+                <div class="span5">
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date From *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate1" name="StartingDate1" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date To *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate2" name="StartingDate2" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Regional Head *</label>
+                        <div class="controls">
+                            <select id="RegionalHeadID" style="height: 30px; width: 206px;">
+                                <option value="">Select Regional Head</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Sales Officer *</label>
+                        <div class="controls">
+                            <select id="SOID" style="height: 30px; width: 206px;" disabled>
+                                <option value="">Select Regional Head first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="border-top: 1px solid #e5e5e5;">
+                        <div class="form-actions" style="padding-left: 130px; padding-right: 0px;">
+                            <button type="button" id="btnDownload" class="btn btn-primary">
+                                <i class="icon-ok icon-white" style="padding-right: 8px"></i><span>Download PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function loadRegionalHeads() {
+        $.ajax({
+            type: "GET",
+            url: "@Url.Action("GetAllActiveRegionalHeadsList", "Reports")",
+            success: function (json) {
+                var $el = $("#RegionalHeadID");
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.ID).text(item.Name));
+                });
+            },
+            error: function () {
+                alertify.error("Unable to load Regional Heads");
+            }
+        });
+    }
+
+    function loadSaleOfficers(regionalHeadId) {
+        var $el = $("#SOID");
+        $el.empty();
+        $el.prop("disabled", true);
+
+        if (!regionalHeadId) {
+            $el.append($("<option></option>").val("").text("Select Regional Head first"));
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            data: { RegionalHeadID: regionalHeadId, selectOption: true },
+            url: "@Url.Action("GetAllSaleOfficerListRelatedToHeadrSelectOption", "Job")",
+            dataType: 'json',
+            success: function (json) {
+                $el.append($("<option></option>").val("0").text("ALL Sales Officers"));
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.SaleOfficerID).text(item.SaleOfficerName));
+                });
+                $el.prop("disabled", false);
+            },
+            error: function () {
+                alertify.error("Unable to load Sales Officers for this Regional Head");
+            }
+        });
+    }
+
+    $("#RegionalHeadID").change(function () {
+        loadSaleOfficers($(this).val());
+    });
+
+    $("#btnDownload").click(function () {
+        var regionalHeadId = $("#RegionalHeadID").val();
+        var soid = $("#SOID").val();
+        var sdate = $("#StartingDate1").val();
+        var edate = $("#StartingDate2").val();
+
+        if (!regionalHeadId) {
+            alertify.error("Please select a Regional Head");
+        } else if (soid === "" || soid === undefined) {
+            alertify.error("Please select a Sales Officer, or ALL Sales Officers");
+        } else if (sdate == "") {
+            alertify.error("Please enter the Starting Date");
+        } else if (edate == "") {
+            alertify.error("Please enter the Ending Date");
+        } else if (soid === "0") {
+            window.open("@Url.Action("DownloadSalesOfficerKPIScorecardBatch", "Reports")"
+                + "?regionalHeadId=" + regionalHeadId
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        } else {
+            window.open("@Url.Action("DownloadSalesOfficerKPIScorecard", "Reports")"
+                + "?soid=" + soid
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        }
+    });
+
+    $(document).ready(function () {
+        loadRegionalHeads();
+
+        $('#StartingDate1').datepicker({
+            dateFormat: 'dd-M-yy',
+            changeMonth: true,
+            changeYear: true,
+            yearRange: '1950:2100'
+        });
+
+        $('#StartingDate2').datepicker({
+            dateFormat: 'dd-M-yy',
+            changeMonth: true,
+            changeYear: true,
+            yearRange: '1950:2100'
+        });
+    });
+</script>

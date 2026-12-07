@@ -1,0 +1,2145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Report xmlns="http://schemas.microsoft.com/sqlserver/reporting/2016/01/reportdefinition" xmlns:rd="http://schemas.microsoft.com/SQLServer/reporting/reportdesigner">
+  <AutoRefresh>0</AutoRefresh>
+  <DataSources>
+    <DataSource Name="SOKPIDataSource">
+      <ConnectionProperties>
+        <DataProvider>System.Data.DataSet</DataProvider>
+        <ConnectString>/* Local Connection */</ConnectString>
+      </ConnectionProperties>
+      <rd:DataSourceID>af1a1a1a-3333-4b1b-9b1b-cccccccccc3</rd:DataSourceID>
+    </DataSource>
+  </DataSources>
+  <DataSets>
+    <DataSet Name="TileDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="SOName"><DataField>SOName</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="DateFrom"><DataField>DateFrom</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field><Field Name="DateTo"><DataField>DateTo</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field><Field Name="TotalVisits"><DataField>TotalVisits</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="UniqueCustomers"><DataField>UniqueCustomers</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="ClaimSales"><DataField>ClaimSales</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field><Field Name="ClaimLitres"><DataField>ClaimLitres</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field><Field Name="CallDetailRecords"><DataField>CallDetailRecords</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="RatedCalls"><DataField>RatedCalls</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="AvgCallRating"><DataField>AvgCallRating</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field><Field Name="TargetAllocation"><DataField>TargetAllocation</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="CoverageDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="KPIName"><DataField>KPIName</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="KPIResult"><DataField>KPIResult</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="TopCustomerAllDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="CustomerSite"><DataField>CustomerSite</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Visits"><DataField>Visits</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="LastVisit"><DataField>LastVisit</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="TopCustomerHousingDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="CustomerSite"><DataField>CustomerSite</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Visits"><DataField>Visits</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="LastVisit"><DataField>LastVisit</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="TopCustomerTradeDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="CustomerSite"><DataField>CustomerSite</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Visits"><DataField>Visits</DataField><rd:TypeName>System.Int32</rd:TypeName></Field><Field Name="LastVisit"><DataField>LastVisit</DataField><rd:TypeName>System.DateTime</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="TopProductDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="ProductName"><DataField>ProductName</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Litres"><DataField>Litres</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field><Field Name="SaleValue"><DataField>SaleValue</DataField><rd:TypeName>System.Decimal</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+<DataSet Name="CallOutcomeDataSet">
+  <Query><DataSourceName>SOKPIDataSource</DataSourceName><CommandText>/* Local Query */</CommandText></Query>
+  <Fields>
+    <Field Name="NatureOfCall"><DataField>NatureOfCall</DataField><rd:TypeName>System.String</rd:TypeName></Field><Field Name="Records"><DataField>Records</DataField><rd:TypeName>System.Int32</rd:TypeName></Field>
+  </Fields>
+</DataSet>
+  </DataSets>
+  <ReportSections>
+    <ReportSection>
+      <Body>
+        <ReportItems>
+          <Image Name="LetterheadLogo">
+  <Source>Embedded</Source>
+  <Value>brighto12</Value>
+  <Sizing>FitProportional</Sizing>
+  <Top>0in</Top>
+  <Left>0in</Left>
+  <Height>0.55in</Height>
+  <Width>0.85in</Width>
+  <ZIndex>1</ZIndex>
+  <Style><Border><Style>None</Style></Border></Style>
+</Image>
+<Textbox Name="LetterheadCompanyName">
+  <CanGrow>true</CanGrow>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>BRIGHTO PAINTS LTD</Value>
+          <Style><FontFamily>Calibri</FontFamily><FontSize>18pt</FontSize><FontWeight>Bold</FontWeight><Color>#1F3864</Color></Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Left</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>LetterheadCompanyName</rd:DefaultName>
+  <Top>0.08in</Top>
+  <Left>1in</Left>
+  <Height>0.4in</Height>
+  <Width>5.5in</Width>
+  <ZIndex>2</ZIndex>
+  <Style><Border><Style>None</Style></Border><VerticalAlign>Middle</VerticalAlign></Style>
+</Textbox>
+<Textbox Name="LetterheadRule">
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns><TextRun><Value /><Style><FontFamily>Calibri</FontFamily></Style></TextRun></TextRuns>
+      <Style />
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>LetterheadRule</rd:DefaultName>
+  <Top>0.65in</Top>
+  <Left>0in</Left>
+  <Height>0.04in</Height>
+  <Width>7.5in</Width>
+  <ZIndex>3</ZIndex>
+  <Style><Border><Style>None</Style></Border><BackgroundColor>#1F3864</BackgroundColor></Style>
+</Textbox>
+<Tablix Name="TileTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>1.875in</Width></TablixColumn>
+      <TablixColumn><Width>1.875in</Width></TablixColumn>
+      <TablixColumn><Width>1.875in</Width></TablixColumn>
+      <TablixColumn><Width>1.875in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.5in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="ScorecardTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>SALES OFFICER KPI SCORECARD</Value>
+              <Style><FontFamily>Calibri</FontFamily><FontSize>18pt</FontSize><FontWeight>Bold</FontWeight><Color>White</Color></Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Center</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>ScorecardTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingTop>8pt</PaddingTop>
+        <PaddingBottom>8pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>4</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow><TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="ScorecardSubtitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!SOName.Value &amp; "   |   " &amp; Format(Fields!DateFrom.Value, "dd-MMM-yyyy") &amp; " to " &amp; Format(Fields!DateTo.Value, "dd-MMM-yyyy")</Value>
+              <Style><FontFamily>Calibri</FontFamily><FontSize>10pt</FontSize><Color>#555555</Color></Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Center</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>ScorecardSubtitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingTop>4pt</PaddingTop>
+        <PaddingBottom>8pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>4</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow><TablixRow>
+  <Height>0.55in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TileTotalVisits">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Fields!TotalVisits.Value</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Visits</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileTotalVisits</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileUniqueCustomers">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Fields!UniqueCustomers.Value</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Unique customers</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileUniqueCustomers</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileClaimSales">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>="PKR " &amp; Format(Fields!ClaimSales.Value, "#,##0")</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Claim sales</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileClaimSales</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileClaimLitres">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Format(Fields!ClaimLitres.Value, "#,##0.0")</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Claim litres</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileClaimLitres</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow><TablixRow>
+  <Height>0.55in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TileCallRecords">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Fields!CallDetailRecords.Value</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Call detail records</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileCallRecords</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileRatedCalls">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Fields!RatedCalls.Value</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Rated calls</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileRatedCalls</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileAvgRating">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=IIF(IsNothing(Fields!AvgCallRating.Value), "N/A", Format(Fields!AvgCallRating.Value, "0.0"))</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Avg. call rating</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileAvgRating</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell><TablixCell>
+  <CellContents>
+    <Textbox Name="TileTargetAllocation">
+  <CanGrow>true</CanGrow>
+  <KeepTogether>true</KeepTogether>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>=Format(Fields!TargetAllocation.Value, "#,##0")</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>16pt</FontSize>
+            <FontWeight>Bold</FontWeight>
+            <Color>#1F3864</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>Target allocation (litres)</Value>
+          <Style>
+            <FontFamily>Calibri</FontFamily>
+            <FontSize>8pt</FontSize>
+            <Color>#666666</Color>
+          </Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Center</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>TileTargetAllocation</rd:DefaultName>
+  <Style>
+    <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
+    <BackgroundColor>#FAFBFD</BackgroundColor>
+    <VerticalAlign>Middle</VerticalAlign>
+    <PaddingTop>8pt</PaddingTop>
+    <PaddingBottom>8pt</PaddingBottom>
+  </Style>
+</Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember /><TablixMember /><TablixMember /><TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember><Group Name="TileDetails1" /></TablixMember>
+<TablixMember><Group Name="TileDetails2" /></TablixMember>
+<TablixMember><Group Name="TileDetails3" /></TablixMember>
+<TablixMember><Group Name="TileDetails4" /></TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>TileDataSet</DataSetName>
+  <Top>0.8in</Top>
+  <Left>0in</Left>
+  <Height>2in</Height>
+  <Width>7.5in</Width>
+  <Style><Border><Style>None</Style></Border></Style>
+</Tablix>
+<Tablix Name="CoverageTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>5.0in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CoverageTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Visit Coverage &amp; Site Status</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CoverageTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>2</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CoverageTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>KPI</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CoverageTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="CoverageTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Result</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CoverageTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CoverageTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!KPIName.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CoverageTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="CoverageTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!KPIResult.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CoverageTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="CoverageTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>CoverageDataSet</DataSetName>
+  <Top>2.85in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.5in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Tablix Name="TopCustomerAllTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>4.0in</Width></TablixColumn>
+<TablixColumn><Width>1.25in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Top 10 Visited Customers</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>3</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Customer / Site</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Visits</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixHdr2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Last Visit</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixHdr2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!CustomerSite.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!Visits.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerAllTablixVal2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Format(Fields!LastVisit.Value, "dd-MMM-yyyy")</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerAllTablixVal2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="TopCustomerAllTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>TopCustomerAllDataSet</DataSetName>
+  <Top>5.0in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.75in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Tablix Name="TopCustomerHousingTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>4.0in</Width></TablixColumn>
+<TablixColumn><Width>1.25in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Top 10 Visited Customers (Housing)</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>3</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Customer / Site</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Visits</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixHdr2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Last Visit</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixHdr2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!CustomerSite.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!Visits.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerHousingTablixVal2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Format(Fields!LastVisit.Value, "dd-MMM-yyyy")</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerHousingTablixVal2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="TopCustomerHousingTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>TopCustomerHousingDataSet</DataSetName>
+  <Top>7.9in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.75in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Tablix Name="TopCustomerTradeTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>4.0in</Width></TablixColumn>
+<TablixColumn><Width>1.25in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Top 10 Visited Customers (Trade)</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>3</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Customer / Site</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Visits</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixHdr2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Last Visit</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixHdr2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!CustomerSite.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!Visits.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopCustomerTradeTablixVal2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Format(Fields!LastVisit.Value, "dd-MMM-yyyy")</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopCustomerTradeTablixVal2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="TopCustomerTradeTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>TopCustomerTradeDataSet</DataSetName>
+  <Top>10.8in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.75in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Tablix Name="TopProductTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>3.5in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+<TablixColumn><Width>1.75in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Top 10 Products by Claim Sales</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>3</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Product</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Litres</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixHdr2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Sale Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixHdr2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!ProductName.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Format(Fields!Litres.Value, "#,##0.0")</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="TopProductTablixVal2">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>="PKR " &amp; Format(Fields!SaleValue.Value, "#,##0")</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>TopProductTablixVal2</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="TopProductTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>TopProductDataSet</DataSetName>
+  <Top>13.7in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.75in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Tablix Name="CallOutcomeTablix">
+  <TablixBody>
+    <TablixColumns>
+      <TablixColumn><Width>5.0in</Width></TablixColumn>
+<TablixColumn><Width>1.5in</Width></TablixColumn>
+    </TablixColumns>
+    <TablixRows>
+      <TablixRow>
+  <Height>0.3in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CallOutcomeTablixTitle">
+      <CanGrow>true</CanGrow>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Call Outcomes / Nature | Top 10</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>12pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+                <Color>White</Color>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CallOutcomeTablixTitle</rd:DefaultName>
+      <Style>
+        <Border><Style>None</Style></Border>
+        <BackgroundColor>#1F3864</BackgroundColor>
+        <VerticalAlign>Middle</VerticalAlign>
+        <PaddingLeft>8pt</PaddingLeft>
+        <PaddingTop>5pt</PaddingTop>
+        <PaddingBottom>5pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  <ColSpan>2</ColSpan>
+  </CellContents>
+</TablixCell>
+<TablixCell />
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.24in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CallOutcomeTablixHdr0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Call Nature</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CallOutcomeTablixHdr0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="CallOutcomeTablixHdr1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>Records</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>9pt</FontSize>
+                <FontWeight>Bold</FontWeight>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CallOutcomeTablixHdr1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <BackgroundColor>#EDF2FB</BackgroundColor>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>3pt</PaddingTop>
+        <PaddingBottom>3pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+      <TablixRow>
+  <Height>0.22in</Height>
+  <TablixCells>
+    <TablixCell>
+  <CellContents>
+    <Textbox Name="CallOutcomeTablixVal0">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!NatureOfCall.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Left</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CallOutcomeTablixVal0</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+<TablixCell>
+  <CellContents>
+    <Textbox Name="CallOutcomeTablixVal1">
+      <CanGrow>true</CanGrow>
+      <KeepTogether>true</KeepTogether>
+      <Paragraphs>
+        <Paragraph>
+          <TextRuns>
+            <TextRun>
+              <Value>=Fields!Records.Value</Value>
+              <Style>
+                <FontFamily>Calibri</FontFamily>
+                <FontSize>8.5pt</FontSize>
+              </Style>
+            </TextRun>
+          </TextRuns>
+          <Style><TextAlign>Right</TextAlign></Style>
+        </Paragraph>
+      </Paragraphs>
+      <rd:DefaultName>CallOutcomeTablixVal1</rd:DefaultName>
+      <Style>
+        <Border><Color>LightGrey</Color><Style>Solid</Style></Border>
+        <PaddingLeft>4pt</PaddingLeft>
+        <PaddingTop>2pt</PaddingTop>
+        <PaddingBottom>2pt</PaddingBottom>
+      </Style>
+    </Textbox>
+  </CellContents>
+</TablixCell>
+  </TablixCells>
+</TablixRow>
+    </TablixRows>
+  </TablixBody>
+  <TablixColumnHierarchy>
+    <TablixMembers>
+      <TablixMember />
+<TablixMember />
+    </TablixMembers>
+  </TablixColumnHierarchy>
+  <TablixRowHierarchy>
+    <TablixMembers>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <KeepWithGroup>After</KeepWithGroup>
+      </TablixMember>
+      <TablixMember>
+        <Group Name="CallOutcomeTablixDetails" />
+      </TablixMember>
+    </TablixMembers>
+  </TablixRowHierarchy>
+  <DataSetName>CallOutcomeDataSet</DataSetName>
+  <Top>16.6in</Top>
+<Left>0inin</Left>
+  <Height>1in</Height>
+  <Width>6.5in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+  </Style>
+</Tablix>
+<Textbox Name="FooterNote">
+  <CanGrow>true</CanGrow>
+  <Paragraphs>
+    <Paragraph>
+      <TextRuns>
+        <TextRun>
+          <Value>="Generated by Brighto Field Force System on " &amp; Format(Now, "dd-MMM-yyyy hh:mm tt")</Value>
+          <Style><FontFamily>Calibri</FontFamily><FontSize>8pt</FontSize><Color>Gray</Color></Style>
+        </TextRun>
+      </TextRuns>
+      <Style><TextAlign>Right</TextAlign></Style>
+    </Paragraph>
+  </Paragraphs>
+  <rd:DefaultName>FooterNote</rd:DefaultName>
+  <Top>19.5in</Top>
+  <Left>0in</Left>
+  <Height>0.25in</Height>
+  <Width>7.5in</Width>
+  <Style>
+    <Border><Style>None</Style></Border>
+    <TopBorder><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></TopBorder>
+    <PaddingTop>6pt</PaddingTop>
+  </Style>
+</Textbox>
+        </ReportItems>
+        <Height>20in</Height>
+        <Style />
+      </Body>
+      <Width>7.5in</Width>
+      <Page>
+        <PageHeight>11in</PageHeight>
+        <PageWidth>8.5in</PageWidth>
+        <LeftMargin>0.5in</LeftMargin>
+        <RightMargin>0.5in</RightMargin>
+        <TopMargin>0.4in</TopMargin>
+        <BottomMargin>0.4in</BottomMargin>
+        <Style />
+      </Page>
+    </ReportSection>
+  </ReportSections>
+  <EmbeddedImages>
+    <EmbeddedImage Name="brighto12">
+      <MIMEType>image/jpeg</MIMEType>
+      <ImageData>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</ImageData>
+    </EmbeddedImage>
+  </EmbeddedImages>
+  <rd:ReportUnitType>Inch</rd:ReportUnitType>
+  <rd:ReportID>e9b5332c-d6d9-4682-b8d3-c68530b97468</rd:ReportID>
+</Report>

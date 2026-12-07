@@ -1,0 +1,542 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href='~/Content/Style/jquery-ui.min.css' rel="stylesheet" />
+
+<style>
+    /* Page-scoped polish: the native theme forces flat, square-cornered, 26px-tall
+       inputs/selects everywhere (style.css's global input[type=text]/select rule) -
+       this page intentionally overrides that locally for a more finished look,
+       without touching the shared stylesheet other pages still rely on. */
+    #ReportsHubPage .control-group select,
+    #ReportsHubPage .control-group input.text-box {
+        border: 1px solid #c7d0d9 !important;
+        border-radius: 4px !important;
+        height: 32px !important;
+        padding: 4px 8px !important;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.04) !important;
+        transition: border-color 0.15s linear, box-shadow 0.15s linear;
+    }
+    #ReportsHubPage .control-group select:focus,
+    #ReportsHubPage .control-group input.text-box:focus {
+        border-color: #74B749 !important;
+        box-shadow: 0 0 0 2px rgba(116,183,73,0.2) !important;
+        outline: none;
+    }
+    #ReportsHubPage .control-label {
+        margin-bottom: 5px;
+    }
+    #ReportsHubPage .control-group {
+        margin-bottom: 16px !important;
+    }
+    #ReportsHubPage .widget-title .tools a {
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+    }
+    #ReportsHubPage #CustomerCheckboxList_C label {
+        padding: 2px 0;
+    }
+
+    /* Same polish applied to the Download PDF buttons - native theme flattens
+       all .btn elements (style.css's global .btn rule: border-radius 0, flat). */
+    #ReportsHubPage .btn-primary {
+        border-radius: 4px !important;
+        padding: 8px 18px !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;
+        transition: background-color 0.15s linear, box-shadow 0.15s linear;
+    }
+    #ReportsHubPage .btn-primary:hover {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.15) !important;
+    }
+
+    #ReportsHubPage .reports-hub-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: linear-gradient(to right, #1F3864, #2d4f8a);
+        border-radius: 5px;
+        padding: 18px 22px;
+        margin-bottom: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+    }
+    #ReportsHubPage .reports-hub-header i {
+        color: #fff;
+        font-size: 30px;
+        opacity: 0.9;
+    }
+    #ReportsHubPage .reports-hub-header h2 {
+        color: #fff;
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 3px 0;
+    }
+    #ReportsHubPage .reports-hub-header p {
+        color: #cfd8ea;
+        font-size: 12.5px;
+        margin: 0;
+    }
+</style>
+
+<div id="ReportsHubPage">
+
+<!-- BEGIN PAGE HEADER-->
+<div class="row-fluid">
+    <div class="span12">
+        <div class="reports-hub-header">
+            <i class="icon-bar-chart"></i>
+            <div>
+                <h2>KPI &amp; Activity Reports</h2>
+                <p>Region, Sales Officer and Customer-level performance in one place</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Region KPI Scorecard ================= -->
+<div class="row-fluid">
+    <div class="span12">
+        <div class="widget green" style="min-height: 100px;">
+            <div class="widget-title">
+                <h4>Region KPI Scorecard</h4>
+                <span class="tools">
+                    <a href="javascript:;" class="icon-chevron-down icon-white"></a>
+                </span>
+            </div>
+            <div class="widget-body" style="min-height: 100px;">
+                <div class="span5">
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date From *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate1_R" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date To *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate2_R" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Region *</label>
+                        <div class="controls">
+                            <select id="RegionID_R" style="height: 30px; width: 206px;">
+                                <option value="">Select Region</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="border-top: 1px solid #e5e5e5;">
+                        <div class="form-actions" style="padding-left: 130px; padding-right: 0px;">
+                            <button type="button" id="btnDownload_R" class="btn btn-primary">
+                                <i class="icon-ok icon-white" style="padding-right: 8px"></i><span>Download PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Sales Officer KPI Scorecard ================= -->
+<div class="row-fluid">
+    <div class="span12">
+        <div class="widget green" style="min-height: 100px;">
+            <div class="widget-title">
+                <h4>Sales Officer KPI Scorecard</h4>
+                <span class="tools">
+                    <a href="javascript:;" class="icon-chevron-down icon-white"></a>
+                </span>
+            </div>
+            <div class="widget-body" style="min-height: 100px;">
+                <div class="span5">
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date From *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate1_S" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date To *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate2_S" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Regional Head *</label>
+                        <div class="controls">
+                            <select id="RegionalHeadID_S" style="height: 30px; width: 206px;">
+                                <option value="">Select Regional Head</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Sales Officer *</label>
+                        <div class="controls">
+                            <select id="SOID_S" style="height: 30px; width: 206px;" disabled>
+                                <option value="">Select Regional Head first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="border-top: 1px solid #e5e5e5;">
+                        <div class="form-actions" style="padding-left: 130px; padding-right: 0px;">
+                            <button type="button" id="btnDownload_S" class="btn btn-primary">
+                                <i class="icon-ok icon-white" style="padding-right: 8px"></i><span>Download PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= Customer Site Activity Log ================= -->
+<div class="row-fluid">
+    <div class="span12">
+        <div class="widget green" style="min-height: 100px;">
+            <div class="widget-title">
+                <h4>Customer Site Activity Log</h4>
+                <span class="tools">
+                    <a href="javascript:;" class="icon-chevron-down icon-white"></a>
+                </span>
+            </div>
+            <div class="widget-body" style="min-height: 100px;">
+                <div class="span6">
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date From *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate1_C" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Date To *</label>
+                        <div class="controls">
+                            <input class="text-box single-line" id="StartingDate2_C" style="height: 22px; width: 202px; margin-bottom: 0px;">
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Region *</label>
+                        <div class="controls">
+                            <select id="RegionID_C" style="height: 30px; width: 260px;">
+                                <option value="">Select Region</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Sales Officer *</label>
+                        <div class="controls">
+                            <select id="SOID_C" style="height: 30px; width: 260px;" disabled>
+                                <option value="">Select Region first</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom: 14px;">
+                        <label class="control-label">Customer(s) *</label>
+                        <div class="controls">
+                            <input type="text" id="CustomerSearch_C" placeholder="Search customer..."
+                                   style="height: 22px; width: 280px; margin-bottom: 6px;">
+                            <div style="margin-bottom: 4px;">
+                                <label style="font-weight: normal;">
+                                    <input type="checkbox" id="CustomerSelectAll_C"> Select All
+                                </label>
+                            </div>
+                            <div id="CustomerCheckboxList_C"
+                                 style="width: 280px; max-height: 220px; overflow-y: auto; border: 1px solid #ccc; border-radius: 3px; padding: 6px 8px; background: #fff;">
+                                <span class="muted">Select Region and Sales Officer first</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="border-top: 1px solid #e5e5e5;">
+                        <div class="form-actions" style="padding-left: 130px; padding-right: 0px;">
+                            <button type="button" id="btnDownload_C" class="btn btn-primary">
+                                <i class="icon-ok icon-white" style="padding-right: 8px"></i><span>Download PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div><!-- /#ReportsHubPage -->
+
+<script>
+    // ================= Region KPI Scorecard =================
+    function loadRegions_R() {
+        $.ajax({
+            type: "GET",
+            url: "@Url.Action("GetAllRegionsList", "Setup")",
+            success: function (json) {
+                var $el = $("#RegionID_R");
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.ID).text(item.Name));
+                });
+            },
+            error: function () {
+                alertify.error("Unable to load regions");
+            }
+        });
+    }
+
+    $("#btnDownload_R").click(function () {
+        var regionId = $("#RegionID_R").val();
+        var sdate = $("#StartingDate1_R").val();
+        var edate = $("#StartingDate2_R").val();
+
+        if (!regionId) {
+            alertify.error("Please select a Region");
+        } else if (sdate == "") {
+            alertify.error("Please enter the Starting Date");
+        } else if (edate == "") {
+            alertify.error("Please enter the Ending Date");
+        } else {
+            window.open("@Url.Action("DownloadRegionKPIScorecard", "Reports")"
+                + "?regionId=" + regionId
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        }
+    });
+
+    // ================= Sales Officer KPI Scorecard =================
+    function loadRegionalHeads_S() {
+        $.ajax({
+            type: "GET",
+            url: "@Url.Action("GetAllActiveRegionalHeadsList", "Reports")",
+            success: function (json) {
+                var $el = $("#RegionalHeadID_S");
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.ID).text(item.Name));
+                });
+            },
+            error: function () {
+                alertify.error("Unable to load Regional Heads");
+            }
+        });
+    }
+
+    function loadSaleOfficers_S(regionalHeadId) {
+        var $el = $("#SOID_S");
+        $el.empty();
+        $el.prop("disabled", true);
+
+        if (!regionalHeadId) {
+            $el.append($("<option></option>").val("").text("Select Regional Head first"));
+            return;
+        }
+
+        $.ajax({
+            type: "POST",
+            data: { RegionalHeadID: regionalHeadId, selectOption: true },
+            url: "@Url.Action("GetAllSaleOfficerListRelatedToHeadrSelectOption", "Job")",
+            dataType: 'json',
+            success: function (json) {
+                $el.append($("<option></option>").val("0").text("ALL Sales Officers"));
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.SaleOfficerID).text(item.SaleOfficerName));
+                });
+                $el.prop("disabled", false);
+            },
+            error: function () {
+                alertify.error("Unable to load Sales Officers for this Regional Head");
+            }
+        });
+    }
+
+    $("#RegionalHeadID_S").change(function () {
+        loadSaleOfficers_S($(this).val());
+    });
+
+    $("#btnDownload_S").click(function () {
+        var regionalHeadId = $("#RegionalHeadID_S").val();
+        var soid = $("#SOID_S").val();
+        var sdate = $("#StartingDate1_S").val();
+        var edate = $("#StartingDate2_S").val();
+
+        if (!regionalHeadId) {
+            alertify.error("Please select a Regional Head");
+        } else if (soid === "" || soid === undefined) {
+            alertify.error("Please select a Sales Officer, or ALL Sales Officers");
+        } else if (sdate == "") {
+            alertify.error("Please enter the Starting Date");
+        } else if (edate == "") {
+            alertify.error("Please enter the Ending Date");
+        } else if (soid === "0") {
+            window.open("@Url.Action("DownloadSalesOfficerKPIScorecardBatch", "Reports")"
+                + "?regionalHeadId=" + regionalHeadId
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        } else {
+            window.open("@Url.Action("DownloadSalesOfficerKPIScorecard", "Reports")"
+                + "?soid=" + soid
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        }
+    });
+
+    // ================= Customer Site Activity Log =================
+    function loadRegions_C() {
+        $.ajax({
+            type: "GET",
+            url: "@Url.Action("GetAllRegionsList", "Setup")",
+            success: function (json) {
+                var $el = $("#RegionID_C");
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.ID).text(item.Name));
+                });
+            },
+            error: function () {
+                alertify.error("Unable to load Regions");
+            }
+        });
+    }
+
+    function resetCustomerList_C(message) {
+        var $list = $("#CustomerCheckboxList_C");
+        $list.empty().append($("<span class='muted'></span>").text(message));
+        $("#CustomerSelectAll_C").prop("checked", false);
+    }
+
+    function loadSaleOfficers_C(regionId) {
+        var $el = $("#SOID_C");
+        $el.empty();
+
+        if (!regionId) {
+            $el.append($("<option></option>").val("").text("Select Region first"));
+            $el.prop("disabled", true);
+            resetCustomerList_C("Select Region and Sales Officer first");
+            return;
+        }
+
+        $el.append($("<option></option>").val("").text("Select Sales Officer"));
+        $el.prop("disabled", true);
+        resetCustomerList_C("Select Sales Officer first");
+
+        $.ajax({
+            type: "GET",
+            data: { regionId: regionId },
+            url: "@Url.Action("GetSaleOfficersByRegion", "Reports")",
+            success: function (json) {
+                $.each(json, function (i, item) {
+                    $el.append($("<option></option>").val(item.ID).text(item.Name));
+                });
+                $el.prop("disabled", false);
+            },
+            error: function () {
+                alertify.error("Unable to load Sales Officers for this Region");
+            }
+        });
+    }
+
+    function loadCustomers_C() {
+        var soId = $("#SOID_C").val();
+
+        if (!soId) {
+            resetCustomerList_C("Select Region and Sales Officer first");
+            return;
+        }
+
+        $.ajax({
+            type: "GET",
+            data: { soId: soId },
+            url: "@Url.Action("GetCustomersFiltered", "Reports")",
+            success: function (json) {
+                var $list = $("#CustomerCheckboxList_C");
+                $list.empty();
+                $("#CustomerSelectAll_C").prop("checked", false);
+                $("#CustomerSearch_C").val("");
+
+                if (json.length === 0) {
+                    $list.append($("<span class='muted'></span>").text("No customers found for this Sales Officer"));
+                    return;
+                }
+
+                $.each(json, function (i, item) {
+                    var $row = $("<label></label>")
+                        .css({ display: "block", fontWeight: "normal", marginBottom: "2px" })
+                        .attr("data-name", item.Name.toLowerCase());
+                    var $cb = $("<input type='checkbox' class='customer-checkbox-c'>").val(item.ID);
+                    $row.append($cb).append(" " + item.Name);
+                    $list.append($row);
+                });
+            },
+            error: function () {
+                alertify.error("Unable to load Customers for this filter");
+            }
+        });
+    }
+
+    $("#RegionID_C").change(function () {
+        loadSaleOfficers_C($(this).val());
+    });
+
+    $("#SOID_C").change(function () {
+        loadCustomers_C();
+    });
+
+    $("#CustomerSelectAll_C").change(function () {
+        // Only (de)select the customers currently visible under the search filter.
+        $("#CustomerCheckboxList_C label:visible .customer-checkbox-c").prop("checked", $(this).is(":checked"));
+    });
+
+    $("#CustomerSearch_C").on("keyup", function () {
+        var term = $(this).val().toLowerCase();
+        $("#CustomerCheckboxList_C label[data-name]").each(function () {
+            var isMatch = $(this).attr("data-name").indexOf(term) !== -1;
+            $(this).toggle(isMatch);
+        });
+    });
+
+    $("#btnDownload_C").click(function () {
+        var customerIds = $(".customer-checkbox-c:checked").map(function () { return this.value; }).get();
+        var sdate = $("#StartingDate1_C").val();
+        var edate = $("#StartingDate2_C").val();
+
+        if (customerIds.length === 0) {
+            alertify.error("Please select at least one Customer");
+        } else if (sdate == "") {
+            alertify.error("Please enter the Starting Date");
+        } else if (edate == "") {
+            alertify.error("Please enter the Ending Date");
+        } else {
+            window.open("@Url.Action("DownloadCustomerSiteActivityLog", "Reports")"
+                + "?customerIds=" + customerIds.join(",")
+                + "&startingDate=" + sdate
+                + "&endingDate=" + edate);
+        }
+    });
+
+    // ================= Shared init =================
+    $(document).ready(function () {
+        loadRegions_R();
+        loadRegionalHeads_S();
+        loadRegions_C();
+
+        $('#StartingDate1_R, #StartingDate2_R, #StartingDate1_S, #StartingDate2_S, #StartingDate1_C, #StartingDate2_C').datepicker({
+            dateFormat: 'dd-M-yy',
+            changeMonth: true,
+            changeYear: true,
+            yearRange: '1950:2100'
+        });
+    });
+</script>

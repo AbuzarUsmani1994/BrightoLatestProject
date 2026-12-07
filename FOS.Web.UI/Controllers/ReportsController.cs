@@ -24,6 +24,8 @@ using FOS.Web.UI.Controllers.API;
 using System.Data.Entity;
 using System.Globalization;
 using System.Security.Cryptography;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 
 
 
@@ -8812,6 +8814,923 @@ namespace FOS.Web.UI.Controllers
                 return Json(ex);
             }
         }
+
+        #region Region KPI Scorecard
+
+        private class RegionKPITile
+        {
+            public string RegionName { get; set; }
+            public System.DateTime DateFrom { get; set; }
+            public System.DateTime DateTo { get; set; }
+            public int TotalVisits { get; set; }
+            public int TotalSOs { get; set; }
+            public int UniqueSites { get; set; }
+            public int CallDetailRecords { get; set; }
+            public decimal ClaimSales { get; set; }
+            public decimal ClaimLitres { get; set; }
+            public int ClaimLines { get; set; }
+            public Nullable<decimal> AvgCallRating { get; set; }
+        }
+
+        private class RegionTopSORow
+        {
+            public string SOName { get; set; }
+            public int Visits { get; set; }
+            public int Sites { get; set; }
+        }
+
+        private class RegionCoverageRow
+        {
+            public string KPIName { get; set; }
+            public int KPICount { get; set; }
+        }
+
+        private class RegionTopCustomerRow
+        {
+            public string CustomerSite { get; set; }
+            public int Visits { get; set; }
+            public Nullable<System.DateTime> LastVisit { get; set; }
+        }
+
+        private class RegionCallOutcomeRow
+        {
+            public string NatureOfCall { get; set; }
+            public int Records { get; set; }
+        }
+
+        private class RegionTopProductRow
+        {
+            public string ProductName { get; set; }
+            public decimal Litres { get; set; }
+            public decimal SaleValue { get; set; }
+        }
+
+        public ActionResult RegionKPIScorecard()
+        {
+            return View();
+        }
+
+// New, cross-domain report combining visits (all 4 visit tables), housing-visit
+        // calls, claims and customer coverage for one Region + date range into a single
+        // PDF. Backed by usp_GetRegionKPIScorecard (SQL/CreateSP_usp_GetRegionKPIScorecard.sql),
+        // called via raw ADO.NET (not an EF function import) since this is a new/evolving
+        // procedure - reads its 6 result sets with NextResult(), per this repo's convention
+        // for stored procedures not yet wired into the fragile .edmx.
+        public void DownloadRegionKPIScorecard(int regionId, string startingDate, string endingDate)
+        {
+            byte[] bytes = null;
+            string contentType = null;
+            string errorMessage = null;
+
+            try
+            {
+                DateTime dateFrom = Convert.ToDateTime(startingDate);
+                DateTime dateTo = Convert.ToDateTime(endingDate);
+
+                RegionKPITile tile = null;
+                var topSOs = new List<RegionTopSORow>();
+                var coverage = new List<RegionCoverageRow>();
+                var topCustomers = new List<RegionTopCustomerRow>();
+                var callOutcomes = new List<RegionCallOutcomeRow>();
+                var topProducts = new List<RegionTopProductRow>();
+
+                using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
+                using (var cmd = new SqlCommand("dbo.usp_GetRegionKPIScorecard", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.Add(new SqlParameter("@RegionID", SqlDbType.Int) { Value = regionId });
+                    cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
+                    cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
+
+                    conn.Open();
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            tile = new RegionKPITile
+                            {
+                                RegionName = GetSafeString(reader, "RegionName"),
+                                DateFrom = Convert.ToDateTime(reader["DateFrom"]),
+                                DateTo = Convert.ToDateTime(reader["DateTo"]),
+                                TotalVisits = Convert.ToInt32(reader["TotalVisits"]),
+                                TotalSOs = Convert.ToInt32(reader["TotalSOs"]),
+                                UniqueSites = Convert.ToInt32(reader["UniqueSites"]),
+                                CallDetailRecords = Convert.ToInt32(reader["CallDetailRecords"]),
+                                ClaimSales = Convert.ToDecimal(reader["ClaimSales"]),
+                                ClaimLitres = Convert.ToDecimal(reader["ClaimLitres"]),
+                                ClaimLines = Convert.ToInt32(reader["ClaimLines"]),
+                                AvgCallRating = reader["AvgCallRating"] == DBNull.Value ? (decimal?)null : Convert.ToDecimal(reader["AvgCallRating"])
+                            };
+                        }
+
+                        reader.NextResult();
+                        while (reader.Read())
+                        {
+                            topSOs.Add(new RegionTopSORow
+                            {
+                                SOName = GetSafeString(reader, "SOName"),
+                                Visits = Convert.ToInt32(reader["Visits"]),
+                                Sites = Convert.ToInt32(reader["Sites"])
+                            });
+                        }
+
+                        reader.NextResult();
+                        while (reader.Read())
+                        {
+                            coverage.Add(new RegionCoverageRow
+                            {
+                                KPIName = GetSafeString(reader, "KPIName"),
+                                KPICount = Convert.ToInt32(reader["KPICount"])
+                            });
+                        }
+
+                        reader.NextResult();
+                        while (reader.Read())
+                        {
+                            topCustomers.Add(new RegionTopCustomerRow
+                            {
+                                CustomerSite = GetSafeString(reader, "CustomerSite"),
+                                Visits = Convert.ToInt32(reader["Visits"]),
+                                LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                            });
+                        }
+
+                        reader.NextResult();
+                        while (reader.Read())
+                        {
+                            callOutcomes.Add(new RegionCallOutcomeRow
+                            {
+                                NatureOfCall = GetSafeString(reader, "NatureOfCall"),
+                                Records = Convert.ToInt32(reader["Records"])
+                            });
+                        }
+
+                        reader.NextResult();
+                        while (reader.Read())
+                        {
+                            topProducts.Add(new RegionTopProductRow
+                            {
+                                ProductName = GetSafeString(reader, "ProductName"),
+                                Litres = Convert.ToDecimal(reader["Litres"]),
+                                SaleValue = Convert.ToDecimal(reader["SaleValue"])
+                            });
+                        }
+                    }
+                }
+
+                if (tile == null)
+                {
+                    errorMessage = "No data was returned for this region and date range.";
+                }
+                else
+                {
+                    var reportViewer = new LocalReport();
+                    reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\RegionKPIScorecard.rdlc");
+                    reportViewer.EnableExternalImages = true;
+                    reportViewer.DataSources.Clear();
+                    reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<RegionKPITile> { tile }));
+                    reportViewer.DataSources.Add(new ReportDataSource("TopSODataSet", topSOs));
+                    reportViewer.DataSources.Add(new ReportDataSource("CoverageDataSet", coverage));
+                    reportViewer.DataSources.Add(new ReportDataSource("TopCustomerDataSet", topCustomers));
+                    reportViewer.DataSources.Add(new ReportDataSource("CallOutcomeDataSet", callOutcomes));
+                    reportViewer.DataSources.Add(new ReportDataSource("TopProductDataSet", topProducts));
+                    reportViewer.Refresh();
+
+                    Warning[] warnings;
+                    string[] streamIds;
+                    string encoding, extension;
+                    bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
+                }
+            }
+            catch (Exception ex)
+            {
+                var messages = new List<string>();
+                for (var current = ex; current != null; current = current.InnerException)
+                {
+                    messages.Add(current.Message);
+                }
+                errorMessage = string.Join(" --> ", messages);
+            }
+
+            if (errorMessage != null)
+            {
+                Response.Clear();
+                Response.ContentType = "text/plain";
+                Response.Write("Error generating the Region KPI Scorecard: " + errorMessage);
+                Response.End();
+                return;
+            }
+
+            Response.Clear();
+            Response.Buffer = true;
+            Response.Charset = "";
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.ContentType = contentType;
+            Response.AddHeader("content-disposition", "attachment;filename=RegionKPIScorecard_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf");
+            Response.BinaryWrite(bytes);
+            Response.Flush();
+            Response.End();
+        }
+
+        #endregion
+
+        #region Sales Officer KPI Scorecard
+
+        private class SOKPITile
+        {
+            public string SOName { get; set; }
+            public System.DateTime DateFrom { get; set; }
+            public System.DateTime DateTo { get; set; }
+            public int TotalVisits { get; set; }
+            public int UniqueCustomers { get; set; }
+            public decimal ClaimSales { get; set; }
+            public decimal ClaimLitres { get; set; }
+            public int CallDetailRecords { get; set; }
+            public int RatedCalls { get; set; }
+            public Nullable<decimal> AvgCallRating { get; set; }
+            public int TargetAllocation { get; set; }
+        }
+
+        private class SOCoverageRow
+        {
+            public string KPIName { get; set; }
+            public decimal KPIResult { get; set; }
+        }
+
+        private class SOTopCustomerRow
+        {
+            public string CustomerSite { get; set; }
+            public int Visits { get; set; }
+            public Nullable<System.DateTime> LastVisit { get; set; }
+        }
+
+        private class SOTopProductRow
+        {
+            public string ProductName { get; set; }
+            public decimal Litres { get; set; }
+            public decimal SaleValue { get; set; }
+        }
+
+        private class SOCallOutcomeRow
+        {
+            public string NatureOfCall { get; set; }
+            public int Records { get; set; }
+        }
+
+        public ActionResult SalesOfficerKPIScorecard()
+        {
+            return View();
+        }
+
+        // Same shape/conventions as DownloadRegionKPIScorecard, scoped to one Sales
+        // Officer instead of a Region. Backed by usp_GetSalesOfficerKPIScorecard
+        // (SQL/CreateSP_usp_GetSalesOfficerKPIScorecard.sql), called via raw ADO.NET
+        // for the same reason (new/evolving procedure, not wired into the .edmx).
+        // Flat active-RegionalHead list for the Sales Officer KPI Scorecard's cascading
+        // dropdown (Regional Head -> Sale Officer, or "ALL" Sale Officers under that head).
+        public JsonResult GetAllActiveRegionalHeadsList()
+        {
+            var list = db.RegionalHeads
+                .Where(x => x.IsActive && !x.IsDeleted)
+                .OrderBy(x => x.Name)
+                .Select(x => new { ID = x.ID, Name = x.Name })
+                .ToList();
+            return Json(list, JsonRequestBehavior.AllowGet);
+        }
+
+        // Renders one Sales Officer's scorecard to PDF bytes (the same single-SO query
+        // and RDLC used by DownloadSalesOfficerKPIScorecard), without touching the
+        // Response - shared by both the single-SO download and the "ALL" batch below.
+        private byte[] RenderSalesOfficerKPIScorecardPdf(int soid, DateTime dateFrom, DateTime dateTo, out string errorMessage)
+        {
+            errorMessage = null;
+            byte[] bytes = null;
+
+            SOKPITile tile = null;
+            var coverage = new List<SOCoverageRow>();
+            var topCustomersAll = new List<SOTopCustomerRow>();
+            var topCustomersHousing = new List<SOTopCustomerRow>();
+            var topCustomersTrade = new List<SOTopCustomerRow>();
+            var topProducts = new List<SOTopProductRow>();
+            var callOutcomes = new List<SOCallOutcomeRow>();
+
+            using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
+            using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add(new SqlParameter("@SOID", SqlDbType.Int) { Value = soid });
+                cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
+                cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
+
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        tile = new SOKPITile
+                        {
+                            SOName = GetSafeString(reader, "SOName"),
+                            DateFrom = Convert.ToDateTime(reader["DateFrom"]),
+                            DateTo = Convert.ToDateTime(reader["DateTo"]),
+                            TotalVisits = Convert.ToInt32(reader["TotalVisits"]),
+                            UniqueCustomers = Convert.ToInt32(reader["UniqueCustomers"]),
+                            ClaimSales = Convert.ToDecimal(reader["ClaimSales"]),
+                            ClaimLitres = Convert.ToDecimal(reader["ClaimLitres"]),
+                            CallDetailRecords = Convert.ToInt32(reader["CallDetailRecords"]),
+                            RatedCalls = Convert.ToInt32(reader["RatedCalls"]),
+                            AvgCallRating = reader["AvgCallRating"] == DBNull.Value ? (decimal?)null : Convert.ToDecimal(reader["AvgCallRating"]),
+                            TargetAllocation = Convert.ToInt32(reader["TargetAllocation"])
+                        };
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        coverage.Add(new SOCoverageRow
+                        {
+                            KPIName = GetSafeString(reader, "KPIName"),
+                            KPIResult = Convert.ToDecimal(reader["KPIResult"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        topCustomersAll.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        topCustomersHousing.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        topCustomersTrade.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        topProducts.Add(new SOTopProductRow
+                        {
+                            ProductName = GetSafeString(reader, "ProductName"),
+                            Litres = Convert.ToDecimal(reader["Litres"]),
+                            SaleValue = Convert.ToDecimal(reader["SaleValue"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        callOutcomes.Add(new SOCallOutcomeRow
+                        {
+                            NatureOfCall = GetSafeString(reader, "NatureOfCall"),
+                            Records = Convert.ToInt32(reader["Records"])
+                        });
+                    }
+                }
+            }
+
+            if (tile == null)
+            {
+                errorMessage = "No data was returned for this Sales Officer and date range.";
+                return null;
+            }
+
+            var reportViewer = new LocalReport();
+            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
+            reportViewer.EnableExternalImages = true;
+            reportViewer.DataSources.Clear();
+            reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<SOKPITile> { tile }));
+            reportViewer.DataSources.Add(new ReportDataSource("CoverageDataSet", coverage));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerAllDataSet", topCustomersAll));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerHousingDataSet", topCustomersHousing));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerTradeDataSet", topCustomersTrade));
+            reportViewer.DataSources.Add(new ReportDataSource("TopProductDataSet", topProducts));
+            reportViewer.DataSources.Add(new ReportDataSource("CallOutcomeDataSet", callOutcomes));
+            reportViewer.Refresh();
+
+            Warning[] warnings;
+            string[] streamIds;
+            string contentType, encoding, extension;
+            bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
+            return bytes;
+        }
+
+        public void DownloadSalesOfficerKPIScorecard(int soid, string startingDate, string endingDate)
+        {
+            byte[] bytes = null;
+            string errorMessage = null;
+
+            try
+            {
+                DateTime dateFrom = Convert.ToDateTime(startingDate);
+                DateTime dateTo = Convert.ToDateTime(endingDate);
+                bytes = RenderSalesOfficerKPIScorecardPdf(soid, dateFrom, dateTo, out errorMessage);
+            }
+            catch (Exception ex)
+            {
+                var messages = new List<string>();
+                for (var current = ex; current != null; current = current.InnerException)
+                {
+                    messages.Add(current.Message);
+                }
+                errorMessage = string.Join(" --> ", messages);
+            }
+
+            if (errorMessage != null)
+            {
+                Response.Clear();
+                Response.ContentType = "text/plain";
+                Response.Write("Error generating the Sales Officer KPI Scorecard: " + errorMessage);
+                Response.End();
+                return;
+            }
+
+            Response.Clear();
+            Response.Buffer = true;
+            Response.Charset = "";
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.ContentType = "application/pdf";
+            Response.AddHeader("content-disposition", "attachment;filename=SalesOfficerKPIScorecard_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf");
+            Response.BinaryWrite(bytes);
+            Response.Flush();
+            Response.End();
+        }
+
+        // "ALL" mode: renders every active Sales Officer under this Regional Head as
+        // its own full scorecard (same RDLC, same query, completely unchanged), then
+        // concatenates each one's rendered PDF into a single document with iTextSharp's
+        // PdfCopy (already a dependency in this project - see packages.config). This
+        // avoids rebuilding the RDLC into a repeating region: each SO's PDF already
+        // stands alone, so merging whole documents naturally starts each SO on its own
+        // page with no extra layout work.
+        public void DownloadSalesOfficerKPIScorecardBatch(int regionalHeadId, string startingDate, string endingDate)
+        {
+            byte[] mergedBytes = null;
+            string errorMessage = null;
+
+            try
+            {
+                DateTime dateFrom = Convert.ToDateTime(startingDate);
+                DateTime dateTo = Convert.ToDateTime(endingDate);
+
+                var soIds = db.SaleOfficers
+                    .Where(x => x.RegionalHeadID == regionalHeadId && x.IsActive)
+                    .OrderBy(x => x.Name)
+                    .Select(x => x.ID)
+                    .ToList();
+
+                var pdfByteArrays = new List<byte[]>();
+                foreach (var soid in soIds)
+                {
+                    string soError;
+                    var soBytes = RenderSalesOfficerKPIScorecardPdf(soid, dateFrom, dateTo, out soError);
+                    // An SO with no activity in this range has nothing to show - skip it
+                    // rather than failing the whole batch.
+                    if (soBytes != null)
+                    {
+                        pdfByteArrays.Add(soBytes);
+                    }
+                }
+
+                if (pdfByteArrays.Count == 0)
+                {
+                    errorMessage = "No Sales Officer under this Regional Head had any data for this date range.";
+                }
+                else
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        var document = new iTextSharp.text.Document();
+                        var copy = new PdfCopy(document, ms);
+                        document.Open();
+                        foreach (var pdfBytes in pdfByteArrays)
+                        {
+                            var reader = new PdfReader(pdfBytes);
+                            copy.AddDocument(reader);
+                            reader.Close();
+                        }
+                        document.Close();
+                        mergedBytes = ms.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var messages = new List<string>();
+                for (var current = ex; current != null; current = current.InnerException)
+                {
+                    messages.Add(current.Message);
+                }
+                errorMessage = string.Join(" --> ", messages);
+            }
+
+            if (errorMessage != null)
+            {
+                Response.Clear();
+                Response.ContentType = "text/plain";
+                Response.Write("Error generating the Sales Officer KPI Scorecard (All): " + errorMessage);
+                Response.End();
+                return;
+            }
+
+            Response.Clear();
+            Response.Buffer = true;
+            Response.Charset = "";
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.ContentType = "application/pdf";
+            Response.AddHeader("content-disposition", "attachment;filename=SalesOfficerKPIScorecard_All_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf");
+            Response.BinaryWrite(mergedBytes);
+            Response.Flush();
+            Response.End();
+        }
+
+        #endregion
+
+        #region Customer Site Activity Log
+
+        private class CSALTile
+        {
+            public string ShopName { get; set; }
+            public int CustomerID { get; set; }
+            public System.DateTime DateFrom { get; set; }
+            public System.DateTime DateTo { get; set; }
+            public int SiteVisits { get; set; }
+            public int OnlineVisits { get; set; }
+            public int MatchedCalls { get; set; }
+            public int ClaimLines { get; set; }
+        }
+
+        private class CSALProfile
+        {
+            public string OwnerName { get; set; }
+            public string OwnerMobile { get; set; }
+            public string SOName { get; set; }
+            public string RegionalHeadName { get; set; }
+            public string Address { get; set; }
+            public Nullable<System.DateTime> CreatedDate { get; set; }
+            public string PlotSize { get; set; }
+            public string ConstructionStage { get; set; }
+            public string BusinessStatus { get; set; }
+            public string SiteStatus { get; set; }
+            public string ArchitectName { get; set; }
+            public string ArchitectMobile { get; set; }
+            public string ContractorName { get; set; }
+            public string ContractorMobile { get; set; }
+            public string GPS { get; set; }
+            public string Competitors { get; set; }
+        }
+
+        private class CSALOpportunity
+        {
+            public decimal LatestEstimatedValue { get; set; }
+            public int EstimatedOrderVolume { get; set; }
+            public decimal ClaimSalesValue { get; set; }
+            public decimal ClaimLitres { get; set; }
+            public decimal IncentiveValue { get; set; }
+            public string SiteWon { get; set; }
+            public Nullable<System.DateTime> LatestNextVisit { get; set; }
+            public Nullable<System.DateTime> LastVisit { get; set; }
+        }
+
+        private class CSALJourneyRow
+        {
+            public string Stage { get; set; }
+            public string Evidence { get; set; }
+            public string Result { get; set; }
+        }
+
+        private class CSALVisitRow
+        {
+            public int VisitID { get; set; }
+            public System.DateTime VisitDate { get; set; }
+            public string Channel { get; set; }
+            public Nullable<System.DateTime> NextVisitDate { get; set; }
+            public string Remarks { get; set; }
+        }
+
+        private class CSALCallRow
+        {
+            public Nullable<System.DateTime> CallDate { get; set; }
+            public string CallerName { get; set; }
+            public string NatureOfCall { get; set; }
+            public string CallRating { get; set; }
+            public string CallerRemarks { get; set; }
+        }
+
+        private class CSALClaimRow
+        {
+            public Nullable<System.DateTime> ClaimDate { get; set; }
+            public string ProductName { get; set; }
+            public decimal Litres { get; set; }
+            public decimal SaleValue { get; set; }
+            public string IncentiveCat { get; set; }
+        }
+
+        public ActionResult CustomerSiteActivityLog()
+        {
+            return View();
+        }
+
+        // Single combined trigger page for all three reports above (Region KPI,
+        // Sales Officer KPI, Customer Site Activity Log) as collapsible panels -
+        // reuses every data/download endpoint those three already have unchanged.
+        public ActionResult ReportsHub()
+        {
+            return View();
+        }
+
+        // Active Sales Officers for a Region - feeds the Customer Site Activity Log's
+        // Region -> Sales Officer -> Customer cascade.
+        public JsonResult GetSaleOfficersByRegion(int regionId)
+        {
+            var list = db.SaleOfficers
+                .Where(x => x.RegionID == regionId && x.IsActive)
+                .OrderBy(x => x.Name)
+                .Select(x => new { ID = x.ID, Name = x.Name })
+                .ToList();
+            return Json(list, JsonRequestBehavior.AllowGet);
+        }
+
+        // Customers assigned to one Sales Officer, for the multi-select checkbox list.
+        public JsonResult GetCustomersFiltered(int soId)
+        {
+            var list = db.Retailers
+                .Where(x => x.SaleOfficerID == soId && x.IsActive && !x.IsDeleted)
+                .OrderBy(x => x.ShopName)
+                .Select(x => new { ID = x.ID, Name = x.ShopName + " (" + x.ID + ")" })
+                .ToList();
+            return Json(list, JsonRequestBehavior.AllowGet);
+        }
+
+        // Renders one customer's Site Activity Log to PDF bytes, without touching the
+        // Response - shared by the (possibly multi-select) download action below.
+        private byte[] RenderCustomerSiteActivityLogPdf(int customerId, DateTime dateFrom, DateTime dateTo, out string errorMessage)
+        {
+            errorMessage = null;
+            byte[] bytes = null;
+
+            CSALTile tile = null;
+            CSALProfile profile = null;
+            CSALOpportunity opportunity = null;
+            var journey = new List<CSALJourneyRow>();
+            var visits = new List<CSALVisitRow>();
+            var calls = new List<CSALCallRow>();
+            var claims = new List<CSALClaimRow>();
+
+            using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
+            using (var cmd = new SqlCommand("dbo.usp_GetCustomerSiteActivityLog", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add(new SqlParameter("@CustomerID", SqlDbType.Int) { Value = customerId });
+                cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
+                cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
+
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        tile = new CSALTile
+                        {
+                            ShopName = GetSafeString(reader, "ShopName"),
+                            CustomerID = Convert.ToInt32(reader["CustomerID"]),
+                            DateFrom = Convert.ToDateTime(reader["DateFrom"]),
+                            DateTo = Convert.ToDateTime(reader["DateTo"]),
+                            SiteVisits = Convert.ToInt32(reader["SiteVisits"]),
+                            OnlineVisits = Convert.ToInt32(reader["OnlineVisits"]),
+                            MatchedCalls = Convert.ToInt32(reader["MatchedCalls"]),
+                            ClaimLines = Convert.ToInt32(reader["ClaimLines"])
+                        };
+                    }
+
+                    reader.NextResult();
+                    if (reader.Read())
+                    {
+                        profile = new CSALProfile
+                        {
+                            OwnerName = GetSafeString(reader, "OwnerName"),
+                            OwnerMobile = GetSafeString(reader, "OwnerMobile"),
+                            SOName = GetSafeString(reader, "SOName"),
+                            RegionalHeadName = GetSafeString(reader, "RegionalHeadName"),
+                            Address = GetSafeString(reader, "Address"),
+                            CreatedDate = reader["CreatedDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["CreatedDate"]),
+                            PlotSize = GetSafeString(reader, "PlotSize"),
+                            ConstructionStage = GetSafeString(reader, "ConstructionStage"),
+                            BusinessStatus = GetSafeString(reader, "BusinessStatus"),
+                            SiteStatus = GetSafeString(reader, "SiteStatus"),
+                            ArchitectName = GetSafeString(reader, "ArchitectName"),
+                            ArchitectMobile = GetSafeString(reader, "ArchitectMobile"),
+                            ContractorName = GetSafeString(reader, "ContractorName"),
+                            ContractorMobile = GetSafeString(reader, "ContractorMobile"),
+                            GPS = GetSafeString(reader, "GPS"),
+                            Competitors = GetSafeString(reader, "Competitors")
+                        };
+                    }
+
+                    reader.NextResult();
+                    if (reader.Read())
+                    {
+                        opportunity = new CSALOpportunity
+                        {
+                            LatestEstimatedValue = Convert.ToDecimal(reader["LatestEstimatedValue"]),
+                            EstimatedOrderVolume = Convert.ToInt32(reader["EstimatedOrderVolume"]),
+                            ClaimSalesValue = Convert.ToDecimal(reader["ClaimSalesValue"]),
+                            ClaimLitres = Convert.ToDecimal(reader["ClaimLitres"]),
+                            IncentiveValue = Convert.ToDecimal(reader["IncentiveValue"]),
+                            SiteWon = GetSafeString(reader, "SiteWon"),
+                            LatestNextVisit = reader["LatestNextVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LatestNextVisit"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        };
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        journey.Add(new CSALJourneyRow
+                        {
+                            Stage = GetSafeString(reader, "Stage"),
+                            Evidence = GetSafeString(reader, "Evidence"),
+                            Result = GetSafeString(reader, "Result")
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        visits.Add(new CSALVisitRow
+                        {
+                            VisitID = Convert.ToInt32(reader["VisitID"]),
+                            VisitDate = Convert.ToDateTime(reader["VisitDate"]),
+                            Channel = GetSafeString(reader, "Channel"),
+                            NextVisitDate = reader["NextVisitDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["NextVisitDate"]),
+                            Remarks = GetSafeString(reader, "Remarks")
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        calls.Add(new CSALCallRow
+                        {
+                            CallDate = reader["CallDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["CallDate"]),
+                            CallerName = GetSafeString(reader, "CallerName"),
+                            NatureOfCall = GetSafeString(reader, "NatureOfCall"),
+                            CallRating = GetSafeString(reader, "CallRating"),
+                            CallerRemarks = GetSafeString(reader, "CallerRemarks")
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        claims.Add(new CSALClaimRow
+                        {
+                            ClaimDate = reader["ClaimDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["ClaimDate"]),
+                            ProductName = GetSafeString(reader, "ProductName"),
+                            Litres = Convert.ToDecimal(reader["Litres"]),
+                            SaleValue = Convert.ToDecimal(reader["SaleValue"]),
+                            IncentiveCat = GetSafeString(reader, "IncentiveCat")
+                        });
+                    }
+                }
+            }
+
+            if (tile == null || profile == null)
+            {
+                errorMessage = "No data was returned for this customer and date range.";
+                return null;
+            }
+
+            var reportViewer = new LocalReport();
+            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\CustomerSiteActivityLog.rdlc");
+            reportViewer.EnableExternalImages = true;
+            reportViewer.DataSources.Clear();
+            reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<CSALTile> { tile }));
+            reportViewer.DataSources.Add(new ReportDataSource("ProfileDataSet", new List<CSALProfile> { profile }));
+            reportViewer.DataSources.Add(new ReportDataSource("OpportunityDataSet", new List<CSALOpportunity> { opportunity }));
+            reportViewer.DataSources.Add(new ReportDataSource("JourneyDataSet", journey));
+            reportViewer.DataSources.Add(new ReportDataSource("VisitLogDataSet", visits));
+            reportViewer.DataSources.Add(new ReportDataSource("CallDataSet", calls));
+            reportViewer.DataSources.Add(new ReportDataSource("ClaimDataSet", claims));
+            reportViewer.Refresh();
+
+            Warning[] warnings;
+            string[] streamIds;
+            string contentType, encoding, extension;
+            bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
+            return bytes;
+        }
+
+        // customerIds is a comma-separated list from the multi-select dropdown (one id
+        // is the common case, several merge into one PDF via iTextSharp's PdfCopy - the
+        // same technique DownloadSalesOfficerKPIScorecardBatch uses, for the same reason:
+        // each customer's rendered PDF already stands alone, so merging whole documents
+        // naturally starts each one on its own page).
+        public void DownloadCustomerSiteActivityLog(string customerIds, string startingDate, string endingDate)
+        {
+            byte[] mergedBytes = null;
+            string errorMessage = null;
+
+            try
+            {
+                DateTime dateFrom = Convert.ToDateTime(startingDate);
+                DateTime dateTo = Convert.ToDateTime(endingDate);
+
+                var ids = (customerIds ?? "")
+                    .Split(',')
+                    .Select(s => s.Trim())
+                    .Where(s => s.Length > 0)
+                    .Select(int.Parse)
+                    .ToList();
+
+                var pdfByteArrays = new List<byte[]>();
+                foreach (var customerId in ids)
+                {
+                    string custError;
+                    var custBytes = RenderCustomerSiteActivityLogPdf(customerId, dateFrom, dateTo, out custError);
+                    if (custBytes != null)
+                    {
+                        pdfByteArrays.Add(custBytes);
+                    }
+                }
+
+                if (pdfByteArrays.Count == 0)
+                {
+                    errorMessage = "None of the selected customers had any data for this date range.";
+                }
+                else if (pdfByteArrays.Count == 1)
+                {
+                    mergedBytes = pdfByteArrays[0];
+                }
+                else
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        var document = new iTextSharp.text.Document();
+                        var copy = new PdfCopy(document, ms);
+                        document.Open();
+                        foreach (var pdfBytes in pdfByteArrays)
+                        {
+                            var reader = new PdfReader(pdfBytes);
+                            copy.AddDocument(reader);
+                            reader.Close();
+                        }
+                        document.Close();
+                        mergedBytes = ms.ToArray();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                var messages = new List<string>();
+                for (var current = ex; current != null; current = current.InnerException)
+                {
+                    messages.Add(current.Message);
+                }
+                errorMessage = string.Join(" --> ", messages);
+            }
+
+            if (errorMessage != null)
+            {
+                Response.Clear();
+                Response.ContentType = "text/plain";
+                Response.Write("Error generating the Customer Site Activity Log: " + errorMessage);
+                Response.End();
+                return;
+            }
+
+            Response.Clear();
+            Response.Buffer = true;
+            Response.Charset = "";
+            Response.Cache.SetCacheability(HttpCacheability.NoCache);
+            Response.ContentType = "application/pdf";
+            Response.AddHeader("content-disposition", "attachment;filename=CustomerSiteActivityLog_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".pdf");
+            Response.BinaryWrite(mergedBytes);
+            Response.Flush();
+            Response.End();
+        }
+
+        #endregion
 
         private class HousingVisitReportRow
         {

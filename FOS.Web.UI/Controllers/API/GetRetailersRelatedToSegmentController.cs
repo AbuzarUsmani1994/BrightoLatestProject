@@ -32,16 +32,26 @@ namespace FOS.Web.UI.Controllers.API
 
                     var result = dbContext.Retailers.Where(x=>x.SegmentTypeID==SegmentID && x.RegionID== RegionID && x.CityID==CityID && x.SaleOfficerID==SOID && x.IsActive==true).OrderBy(x => x.ShopName).ToList();
 
+                    var statusNamesByID = dbContext.BusinessStatus.ToDictionary(x => x.ID, x => x.Name);
+
                     foreach (var dbCty in result)
                     {
                         cty = new CustomersForCheckin();
                         cty.ID = dbCty.ID;
-                        cty.ShopName = dbCty.ShopName;
+                        string statusName;
+                        if (dbCty.BusinessStatusID.HasValue && statusNamesByID.TryGetValue(dbCty.BusinessStatusID.Value, out statusName) && !string.IsNullOrEmpty(statusName))
+                        {
+                            cty.ShopName = dbCty.ShopName + "/" + statusName;
+                        }
+                        else
+                        {
+                            cty.ShopName = dbCty.ShopName;
+                        }
                         cty.OwnerName = dbCty.Name;
                         cty.OwnerNumber = dbCty.Phone1;
                         cty.Address = dbCty.Address;
                         cty.CustomerType = dbCty.CustomerType;
-                     
+
 
                         CustomerValidate.Add(cty);
                     }

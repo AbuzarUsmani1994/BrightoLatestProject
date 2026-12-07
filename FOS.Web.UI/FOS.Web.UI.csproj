@@ -2413,6 +2413,10 @@
     <Content Include="Views\Reports\ClaimApproval.cshtml" />
     <Content Include="Views\RetailerOrders\AgentCalling.cshtml" />
     <Content Include="Views\Reports\CallSummaryReport.cshtml" />
+    <Content Include="Views\Reports\RegionKPIScorecard.cshtml" />
+    <Content Include="Views\Reports\SalesOfficerKPIScorecard.cshtml" />
+    <Content Include="Views\Reports\CustomerSiteActivityLog.cshtml" />
+    <Content Include="Views\Reports\ReportsHub.cshtml" />
     <Content Include="Views\Retailer\NewFanaanCustomer.cshtml" />
     <Content Include="Views\Reports\BrightoServicesReport.cshtml" />
     <Content Include="Views\Home\QualityHome.cshtml" />
@@ -2588,6 +2592,9 @@
     <EmbeddedResource Include="Views\Reports\BrandClaims.rdlc" />
     <Content Include="Views\Reports\SOComplaints.rdlc" />
     <Content Include="Views\Reports\ComplaintQualityVisit.rdlc" />
+    <Content Include="Views\Reports\RegionKPIScorecard.rdlc" />
+    <Content Include="Views\Reports\SalesOfficerKPIScorecard.rdlc" />
+    <Content Include="Views\Reports\CustomerSiteActivityLog.rdlc" />
     <EmbeddedResource Include="Views\Reports\TradeVisit.rdlc" />
     <EmbeddedResource Include="Views\Reports\MMCOrdersRSM.rdlc" />
     <EmbeddedResource Include="Views\Reports\OnlineOfflineWise.rdlc" />
