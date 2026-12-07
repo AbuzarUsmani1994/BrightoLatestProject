@@ -9038,6 +9038,7 @@ namespace FOS.Web.UI.Controllers
 
         private class SOKPITile
         {
+            public int SOID { get; set; }
             public string SOName { get; set; }
             public System.DateTime DateFrom { get; set; }
             public System.DateTime DateTo { get; set; }
@@ -9077,6 +9078,20 @@ namespace FOS.Web.UI.Controllers
             public int Records { get; set; }
         }
 
+        // One Sales Officer's full scorecard data, as read out of
+        // usp_GetSalesOfficerKPIScorecard's @RegionalHeadID path (every result
+        // set tagged with SOID so a single call can be split back out per SO).
+        private class SOScorecardData
+        {
+            public SOKPITile Tile { get; set; }
+            public List<SOCoverageRow> Coverage { get; set; } = new List<SOCoverageRow>();
+            public List<SOTopCustomerRow> TopCustomersAll { get; set; } = new List<SOTopCustomerRow>();
+            public List<SOTopCustomerRow> TopCustomersHousing { get; set; } = new List<SOTopCustomerRow>();
+            public List<SOTopCustomerRow> TopCustomersTrade { get; set; } = new List<SOTopCustomerRow>();
+            public List<SOTopProductRow> TopProducts { get; set; } = new List<SOTopProductRow>();
+            public List<SOCallOutcomeRow> CallOutcomes { get; set; } = new List<SOCallOutcomeRow>();
+        }
+
         public ActionResult SalesOfficerKPIScorecard()
         {
             return View();
@@ -9098,17 +9113,45 @@ namespace FOS.Web.UI.Controllers
             return Json(list, JsonRequestBehavior.AllowGet);
         }
 
-        // Renders one Sales Officer's scorecard to PDF bytes (the same single-SO query
-        // and RDLC used by DownloadSalesOfficerKPIScorecard), without touching the
-        // Response - shared by both the single-SO download and the "ALL" batch below.
-        // existingConn lets the "ALL" batch share a single already-open connection across
-        // every Sales Officer instead of opening/closing one per SO (one login handshake
-        // per request instead of one per SO, and avoids piling up rapid sequential logins
-        // against the DB login under a Regional Head with many Sales Officers).
-        private byte[] RenderSalesOfficerKPIScorecardPdf(int soid, DateTime dateFrom, DateTime dateTo, out string errorMessage, SqlConnection existingConn = null)
+        // Renders a single Sales Officer's scorecard to PDF bytes from already-fetched
+        // data - shared by both the single-SO download (below) and the "ALL" batch,
+        // which fetches every SO under a Regional Head in one SP call and splits the
+        // result back out per SO rather than calling this SP once per SO.
+        private byte[] RenderSalesOfficerKPIScorecardPdfFromData(
+            SOKPITile tile,
+            List<SOCoverageRow> coverage,
+            List<SOTopCustomerRow> topCustomersAll,
+            List<SOTopCustomerRow> topCustomersHousing,
+            List<SOTopCustomerRow> topCustomersTrade,
+            List<SOTopProductRow> topProducts,
+            List<SOCallOutcomeRow> callOutcomes)
+        {
+            var reportViewer = new LocalReport();
+            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
+            reportViewer.EnableExternalImages = true;
+            reportViewer.DataSources.Clear();
+            reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<SOKPITile> { tile }));
+            reportViewer.DataSources.Add(new ReportDataSource("CoverageDataSet", coverage));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerAllDataSet", topCustomersAll));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerHousingDataSet", topCustomersHousing));
+            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerTradeDataSet", topCustomersTrade));
+            reportViewer.DataSources.Add(new ReportDataSource("TopProductDataSet", topProducts));
+            reportViewer.DataSources.Add(new ReportDataSource("CallOutcomeDataSet", callOutcomes));
+            reportViewer.Refresh();
+
+            Warning[] warnings;
+            string[] streamIds;
+            string contentType, encoding, extension;
+            var bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
+            return bytes;
+        }
+
+        // Reads one Sales Officer's scorecard data via usp_GetSalesOfficerKPIScorecard's
+        // @SOID path (unchanged single-SO query), without touching the Response -
+        // used only by the single-SO download below.
+        private byte[] RenderSalesOfficerKPIScorecardPdf(int soid, DateTime dateFrom, DateTime dateTo, out string errorMessage)
         {
             errorMessage = null;
-            byte[] bytes = null;
 
             SOKPITile tile = null;
             var coverage = new List<SOCoverageRow>();
@@ -9118,33 +9161,22 @@ namespace FOS.Web.UI.Controllers
             var topProducts = new List<SOTopProductRow>();
             var callOutcomes = new List<SOCallOutcomeRow>();
 
-            SqlConnection ownConn = null;
-            try
+            using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
+            using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
             {
-                var conn = existingConn;
-                if (conn == null)
-                {
-                    ownConn = new SqlConnection(db.Database.Connection.ConnectionString);
-                    conn = ownConn;
-                }
-
-                using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
-                {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.Add(new SqlParameter("@SOID", SqlDbType.Int) { Value = soid });
                 cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
                 cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
 
-                if (ownConn != null)
-                {
-                    ownConn.Open();
-                }
+                conn.Open();
                 using (var reader = cmd.ExecuteReader())
                 {
                     if (reader.Read())
                     {
                         tile = new SOKPITile
                         {
+                            SOID = soid,
                             SOName = GetSafeString(reader, "SOName"),
                             DateFrom = Convert.ToDateTime(reader["DateFrom"]),
                             DateTo = Convert.ToDateTime(reader["DateTo"]),
@@ -9223,14 +9255,6 @@ namespace FOS.Web.UI.Controllers
                         });
                     }
                 }
-                }
-            }
-            finally
-            {
-                if (ownConn != null)
-                {
-                    ownConn.Dispose();
-                }
             }
 
             if (tile == null)
@@ -9239,24 +9263,132 @@ namespace FOS.Web.UI.Controllers
                 return null;
             }
 
-            var reportViewer = new LocalReport();
-            reportViewer.ReportPath = Server.MapPath("~\\Views\\Reports\\SalesOfficerKPIScorecard.rdlc");
-            reportViewer.EnableExternalImages = true;
-            reportViewer.DataSources.Clear();
-            reportViewer.DataSources.Add(new ReportDataSource("TileDataSet", new List<SOKPITile> { tile }));
-            reportViewer.DataSources.Add(new ReportDataSource("CoverageDataSet", coverage));
-            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerAllDataSet", topCustomersAll));
-            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerHousingDataSet", topCustomersHousing));
-            reportViewer.DataSources.Add(new ReportDataSource("TopCustomerTradeDataSet", topCustomersTrade));
-            reportViewer.DataSources.Add(new ReportDataSource("TopProductDataSet", topProducts));
-            reportViewer.DataSources.Add(new ReportDataSource("CallOutcomeDataSet", callOutcomes));
-            reportViewer.Refresh();
+            return RenderSalesOfficerKPIScorecardPdfFromData(
+                tile, coverage, topCustomersAll, topCustomersHousing, topCustomersTrade, topProducts, callOutcomes);
+        }
 
-            Warning[] warnings;
-            string[] streamIds;
-            string contentType, encoding, extension;
-            bytes = reportViewer.Render("PDF", null, out contentType, out encoding, out extension, out streamIds, out warnings);
-            return bytes;
+        // Single SQL round-trip for every active Sales Officer under this Regional
+        // Head, via usp_GetSalesOfficerKPIScorecard's @RegionalHeadID path (every
+        // result set tagged with SOID) - used by the "ALL" batch below instead of
+        // calling the SP once per SO.
+        private Dictionary<int, SOScorecardData> GetSalesOfficerScorecardDataByHead(int regionalHeadId, DateTime dateFrom, DateTime dateTo)
+        {
+            var bySOID = new Dictionary<int, SOScorecardData>();
+            Func<int, SOScorecardData> getOrAdd = soid =>
+            {
+                SOScorecardData d;
+                if (!bySOID.TryGetValue(soid, out d))
+                {
+                    d = new SOScorecardData();
+                    bySOID[soid] = d;
+                }
+                return d;
+            };
+
+            using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
+            using (var cmd = new SqlCommand("dbo.usp_GetSalesOfficerKPIScorecard", conn))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.Add(new SqlParameter("@RegionalHeadID", SqlDbType.Int) { Value = regionalHeadId });
+                cmd.Parameters.Add(new SqlParameter("@DateFrom", SqlDbType.Date) { Value = dateFrom });
+                cmd.Parameters.Add(new SqlParameter("@DateTo", SqlDbType.Date) { Value = dateTo });
+
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).Tile = new SOKPITile
+                        {
+                            SOID = soid,
+                            SOName = GetSafeString(reader, "SOName"),
+                            DateFrom = Convert.ToDateTime(reader["DateFrom"]),
+                            DateTo = Convert.ToDateTime(reader["DateTo"]),
+                            TotalVisits = Convert.ToInt32(reader["TotalVisits"]),
+                            UniqueCustomers = Convert.ToInt32(reader["UniqueCustomers"]),
+                            ClaimSales = Convert.ToDecimal(reader["ClaimSales"]),
+                            ClaimLitres = Convert.ToDecimal(reader["ClaimLitres"]),
+                            CallDetailRecords = Convert.ToInt32(reader["CallDetailRecords"]),
+                            RatedCalls = Convert.ToInt32(reader["RatedCalls"]),
+                            AvgCallRating = reader["AvgCallRating"] == DBNull.Value ? (decimal?)null : Convert.ToDecimal(reader["AvgCallRating"]),
+                            TargetAllocation = Convert.ToInt32(reader["TargetAllocation"])
+                        };
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).Coverage.Add(new SOCoverageRow
+                        {
+                            KPIName = GetSafeString(reader, "KPIName"),
+                            KPIResult = Convert.ToDecimal(reader["KPIResult"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).TopCustomersAll.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).TopCustomersHousing.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).TopCustomersTrade.Add(new SOTopCustomerRow
+                        {
+                            CustomerSite = GetSafeString(reader, "CustomerSite"),
+                            Visits = Convert.ToInt32(reader["Visits"]),
+                            LastVisit = reader["LastVisit"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["LastVisit"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).TopProducts.Add(new SOTopProductRow
+                        {
+                            ProductName = GetSafeString(reader, "ProductName"),
+                            Litres = Convert.ToDecimal(reader["Litres"]),
+                            SaleValue = Convert.ToDecimal(reader["SaleValue"])
+                        });
+                    }
+
+                    reader.NextResult();
+                    while (reader.Read())
+                    {
+                        var soid = Convert.ToInt32(reader["SOID"]);
+                        getOrAdd(soid).CallOutcomes.Add(new SOCallOutcomeRow
+                        {
+                            NatureOfCall = GetSafeString(reader, "NatureOfCall"),
+                            Records = Convert.ToInt32(reader["Records"])
+                        });
+                    }
+                }
+            }
+
+            return bySOID;
         }
 
         public void DownloadSalesOfficerKPIScorecard(int soid, string startingDate, string endingDate)
@@ -9300,13 +9432,15 @@ namespace FOS.Web.UI.Controllers
             Response.End();
         }
 
-        // "ALL" mode: renders every active Sales Officer under this Regional Head as
-        // its own full scorecard (same RDLC, same query, completely unchanged), then
-        // concatenates each one's rendered PDF into a single document with iTextSharp's
-        // PdfCopy (already a dependency in this project - see packages.config). This
-        // avoids rebuilding the RDLC into a repeating region: each SO's PDF already
-        // stands alone, so merging whole documents naturally starts each SO on its own
-        // page with no extra layout work.
+        // "ALL" mode: fetches every active Sales Officer's data under this Regional
+        // Head in a single call to usp_GetSalesOfficerKPIScorecard's @RegionalHeadID
+        // path, renders each SO's own full scorecard from that already-fetched data
+        // (same RDLC, same visual output as the single-SO download), then concatenates
+        // each one's rendered PDF into a single document with iTextSharp's PdfCopy
+        // (already a dependency in this project - see packages.config). This avoids
+        // rebuilding the RDLC into a repeating region: each SO's PDF already stands
+        // alone, so merging whole documents naturally starts each SO on its own page
+        // with no extra layout work.
         public void DownloadSalesOfficerKPIScorecardBatch(int regionalHeadId, string startingDate, string endingDate)
         {
             byte[] mergedBytes = null;
@@ -9317,26 +9451,19 @@ namespace FOS.Web.UI.Controllers
                 DateTime dateFrom = Convert.ToDateTime(startingDate);
                 DateTime dateTo = Convert.ToDateTime(endingDate);
 
-                var soIds = db.SaleOfficers
-                    .Where(x => x.RegionalHeadID == regionalHeadId && x.IsActive)
-                    .OrderBy(x => x.Name)
-                    .Select(x => x.ID)
-                    .ToList();
+                var dataBySOID = GetSalesOfficerScorecardDataByHead(regionalHeadId, dateFrom, dateTo);
 
                 var pdfByteArrays = new List<byte[]>();
-                using (var sharedConn = new SqlConnection(db.Database.Connection.ConnectionString))
+                foreach (var data in dataBySOID.Values.Where(d => d.Tile != null).OrderBy(d => d.Tile.SOName))
                 {
-                    sharedConn.Open();
-                    foreach (var soid in soIds)
+                    // An SO with no activity in this range has nothing to show - skip it
+                    // rather than failing the whole batch.
+                    var soBytes = RenderSalesOfficerKPIScorecardPdfFromData(
+                        data.Tile, data.Coverage, data.TopCustomersAll, data.TopCustomersHousing,
+                        data.TopCustomersTrade, data.TopProducts, data.CallOutcomes);
+                    if (soBytes != null)
                     {
-                        string soError;
-                        var soBytes = RenderSalesOfficerKPIScorecardPdf(soid, dateFrom, dateTo, out soError, sharedConn);
-                        // An SO with no activity in this range has nothing to show - skip it
-                        // rather than failing the whole batch.
-                        if (soBytes != null)
-                        {
-                            pdfByteArrays.Add(soBytes);
-                        }
+                        pdfByteArrays.Add(soBytes);
                     }
                 }
 
