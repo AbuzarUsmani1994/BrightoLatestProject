@@ -291,7 +291,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!OwnerName.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P0OwnerVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -314,7 +314,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!OwnerMobile.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P0MobileVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -337,7 +337,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!SOName.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P1SOVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -360,7 +360,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!RegionalHeadName.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P1RHVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -383,7 +383,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!Address.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P2AddrVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -406,7 +406,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Format(Fields!CreatedDate.Value, "dd MMM yyyy hh:mm tt")</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P2CreatedVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -429,7 +429,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!PlotSize.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P3PlotVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -452,7 +452,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!ConstructionStage.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P3StageVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -475,7 +475,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!BusinessStatus.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P4BSVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -498,7 +498,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!SiteStatus.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P4SSVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -521,7 +521,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!ArchitectName.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P5ArchVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -544,7 +544,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!ArchitectMobile.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P5ArchMVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -567,7 +567,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!ContractorName.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P6ContVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -590,7 +590,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!ContractorMobile.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P6ContMVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -613,7 +613,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!GPS.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P7GPSVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -636,7 +636,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!Competitors.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>P7CompVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -678,7 +678,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>="PKR " &amp; Format(Fields!LatestEstimatedValue.Value, "#,##0")</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O0EstVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -701,7 +701,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!EstimatedOrderVolume.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O0VolVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -724,7 +724,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>="PKR " &amp; Format(Fields!ClaimSalesValue.Value, "#,##0")</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O1ClaimSalesVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -747,7 +747,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Format(Fields!ClaimLitres.Value, "#,##0.0")</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O1ClaimLitresVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -770,7 +770,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>="PKR " &amp; Format(Fields!IncentiveValue.Value, "#,##0")</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O2IncVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -793,7 +793,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=Fields!SiteWon.Value</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O2WonVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -816,7 +816,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=IIF(IsNothing(Fields!LatestNextVisit.Value), "Not recorded", Format(Fields!LatestNextVisit.Value, "dd MMM yyyy"))</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O3NextVisitVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -839,7 +839,7 @@
       <Paragraphs><Paragraph><TextRuns><TextRun>
         <Value>=IIF(IsNothing(Fields!LastVisit.Value), "Not recorded", Format(Fields!LastVisit.Value, "dd MMM yyyy hh:mm tt"))</Value>
         <Style><FontFamily>Calibri</FontFamily><FontSize>9pt</FontSize></Style>
-      </TextRun></TextRuns><Style /></Paragraph></Paragraphs>
+      </TextRun></TextRuns><Style><TextAlign>Center</TextAlign></Style></Paragraph></Paragraphs>
       <rd:DefaultName>O3LastVisitVal</rd:DefaultName>
       <Style>
         <Border><Color>#B7C6E3</Color><Style>Solid</Style><Width>0.5pt</Width></Border>
@@ -921,7 +921,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixHdr0</rd:DefaultName>
@@ -952,7 +952,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixHdr1</rd:DefaultName>
@@ -983,7 +983,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixHdr2</rd:DefaultName>
@@ -1018,7 +1018,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixVal0</rd:DefaultName>
@@ -1047,7 +1047,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixVal1</rd:DefaultName>
@@ -1076,7 +1076,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>JourneyTablixVal2</rd:DefaultName>
@@ -1194,7 +1194,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr0</rd:DefaultName>
@@ -1225,7 +1225,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr1</rd:DefaultName>
@@ -1256,7 +1256,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr2</rd:DefaultName>
@@ -1287,7 +1287,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr3</rd:DefaultName>
@@ -1318,7 +1318,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr4</rd:DefaultName>
@@ -1349,7 +1349,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixHdr5</rd:DefaultName>
@@ -1384,7 +1384,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal0</rd:DefaultName>
@@ -1413,7 +1413,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal1</rd:DefaultName>
@@ -1442,7 +1442,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal2</rd:DefaultName>
@@ -1471,7 +1471,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal3</rd:DefaultName>
@@ -1500,7 +1500,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal4</rd:DefaultName>
@@ -1529,7 +1529,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>VisitLogTablixVal5</rd:DefaultName>
@@ -1648,7 +1648,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixHdr0</rd:DefaultName>
@@ -1679,7 +1679,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixHdr1</rd:DefaultName>
@@ -1710,7 +1710,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixHdr2</rd:DefaultName>
@@ -1741,7 +1741,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixHdr3</rd:DefaultName>
@@ -1772,7 +1772,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixHdr4</rd:DefaultName>
@@ -1807,7 +1807,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixVal0</rd:DefaultName>
@@ -1836,7 +1836,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixVal1</rd:DefaultName>
@@ -1865,7 +1865,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixVal2</rd:DefaultName>
@@ -1894,7 +1894,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Right</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixVal3</rd:DefaultName>
@@ -1923,7 +1923,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>CallsTablixVal4</rd:DefaultName>
@@ -2041,7 +2041,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixHdr0</rd:DefaultName>
@@ -2072,7 +2072,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixHdr1</rd:DefaultName>
@@ -2103,7 +2103,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixHdr2</rd:DefaultName>
@@ -2134,7 +2134,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixHdr3</rd:DefaultName>
@@ -2165,7 +2165,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixHdr4</rd:DefaultName>
@@ -2200,7 +2200,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixVal0</rd:DefaultName>
@@ -2229,7 +2229,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixVal1</rd:DefaultName>
@@ -2258,7 +2258,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Right</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixVal2</rd:DefaultName>
@@ -2287,7 +2287,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Right</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixVal3</rd:DefaultName>
@@ -2316,7 +2316,7 @@
               </Style>
             </TextRun>
           </TextRuns>
-          <Style><TextAlign>Left</TextAlign></Style>
+          <Style><TextAlign>Center</TextAlign></Style>
         </Paragraph>
       </Paragraphs>
       <rd:DefaultName>ClaimsTablixVal4</rd:DefaultName>
