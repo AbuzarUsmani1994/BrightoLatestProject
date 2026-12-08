@@ -56,6 +56,17 @@ namespace FOS.Web.UI.Controllers.API
                 retailerObj.RetailerChannel = 1;
                 retailerObj.RangeID = 6;
                 retailerObj.BusinessTypeID = rm.BusinessTypeID;
+                if (rm.BusinessStatusID == 0)
+                {
+                    return new Result<SuccessResponse>
+                    {
+                        Data = null,
+                        Message = "Business status is mandatory",
+                        ResultType = ResultType.Exception,
+                        Exception = null,
+                        ValidationErrors = null
+                    };
+                }
                 retailerObj.BusinessStatusID = rm.BusinessStatusID;
                 retailerObj.BusinessStatusRemarks = rm.BusinessStatusRemarks;
                 retailerObj.SegmentTypeID = rm.SegmentTypeID;

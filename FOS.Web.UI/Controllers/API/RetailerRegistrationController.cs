@@ -81,7 +81,23 @@ namespace FOS.Web.UI.Controllers.API
                 retailerObj.Quota = 1;
                 retailerObj.NewOrOld = "Old";
                 retailerObj.BusinessTypeID = rm.BusinessTypeID;
-                retailerObj.BusinessStatusID = rm.BusinessStatusID;
+                if (rm.BusinessStatusID == 0)
+                {
+                    return new Result<SuccessResponse>
+                    {
+                        Data = null,
+                        Message = "Business status is mandatory",
+                        ResultType = ResultType.Exception,
+
+                        ValidationErrors = null
+
+                    };
+
+                }
+                else
+                {
+                    retailerObj.BusinessStatusID = rm.BusinessStatusID;
+                }
                 if (rm.SegmentTypeID == 0)
                 {
                     return new Result<SuccessResponse>
