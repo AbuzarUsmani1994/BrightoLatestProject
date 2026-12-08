@@ -51,7 +51,7 @@ namespace FOS.Web.UI.Controllers.API
                             FROM dbo.Tbl_DealerVerification dv
                             JOIN dbo.Retailers tp ON dv.TradePartyID = tp.ID
                             LEFT JOIN dbo.SaleOfficers apso ON dv.ApprovedBy = apso.ID
-                            WHERE dv.SOID = @SOID AND dv.DateSelected >= @DateFrom AND dv.DateSelected <= @DateTo
+                            WHERE dv.SOID = @SOID AND dv.DateSelected >= @DateFrom AND dv.DateSelected < @DateTo
                               AND dv.SegmentID = @SegmentID AND dv.IsActive = 1 AND dv.Status = 'InProgress'
                             ORDER BY tp.ShopName", conn))
                         {
@@ -109,7 +109,7 @@ namespace FOS.Web.UI.Controllers.API
 
 
                         var result = dbContext.Tbl_SalesClaimMaster
-                          .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected <= dtToToday && x.SegmentID == 1 && x.IsActive == true && x.Status == "InProgress")
+                          .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected < dtToToday && x.SegmentID == 1 && x.IsActive == true && x.Status == "InProgress")
                           .AsEnumerable() // Moves execution to memory
                           .Select(x => new
                           {
@@ -150,7 +150,7 @@ namespace FOS.Web.UI.Controllers.API
                         //}).ToList();
 
                         var result = dbContext.Tbl_SalesClaimMaster
-                            .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected <= dtToToday && x.SegmentID == 2 && x.IsActive == true && x.Status == "InProgress")
+                            .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected < dtToToday && x.SegmentID == 2 && x.IsActive == true && x.Status == "InProgress")
                             .AsEnumerable() // Moves execution to memory
                             .Select(x => new
                             {
@@ -203,7 +203,7 @@ namespace FOS.Web.UI.Controllers.API
                         //}).ToList();
 
                         var result = dbContext.Tbl_SalesClaimMaster
-                          .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected <= dtToToday && x.SegmentID == 3 && x.IsActive == true && x.Status == "InProgress")
+                          .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected < dtToToday && x.SegmentID == 3 && x.IsActive == true && x.Status == "InProgress")
                           .AsEnumerable() // Moves execution to memory
                           .Select(x => new
                           {
@@ -253,7 +253,7 @@ namespace FOS.Web.UI.Controllers.API
                         //}).ToList();
 
                         var result = dbContext.Tbl_SalesClaimMaster
-                    .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected <= dtToToday && x.SegmentID == 5 && x.IsActive == true && x.Status == "InProgress")
+                    .Where(x => x.SOID == SOID && x.DateSelected >= dtFromToday && x.DateSelected < dtToToday && x.SegmentID == 5 && x.IsActive == true && x.Status == "InProgress")
                     .AsEnumerable()
                     .Select(x => new
                     {
