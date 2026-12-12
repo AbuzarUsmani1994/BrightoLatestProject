@@ -58,6 +58,8 @@ namespace FOS.Shared
         public int Active { get; set; }
         public int Completed { get; set; }
         public int Lost { get; set; }
+        public int InActive { get; set; }
+        public int Deleted { get; set; }
         public int Unassigned { get; set; }
         public int TotalCustomers { get; set; }
 

@@ -2657,6 +2657,15 @@ namespace FOS.Web.UI.Controllers
                     }
 
 
+                // Looked up by name rather than hardcoded, since BusinessStatus's IDs for
+                // these two aren't fixed like Active/Lost/Completed's (1/2/3) are - InActive
+                // already existed with whatever ID it was given, and Deleted is newly added
+                // (SQL/InsertBusinessStatus_Deleted.sql). 0 means "not found yet" and is
+                // guarded below rather than compared against, since 0 already means
+                // "no BusinessStatusID assigned" elsewhere in this method.
+                var inactiveStatusId = db.BusinessStatus.Where(b => b.Name == "InActive").Select(b => b.ID).FirstOrDefault();
+                var deletedStatusId = db.BusinessStatus.Where(b => b.Name == "Deleted").Select(b => b.ID).FirstOrDefault();
+
                 if (result != null)
                 {
                     foreach (var items in result)
@@ -2679,6 +2688,12 @@ namespace FOS.Web.UI.Controllers
                         var activeCount = db.Retailers.Where(x => x.SaleOfficerID == soid && x.BusinessStatusID == 1 && x.Status == true).Select(x => x.ID).Count();
                         var lostCount = db.Retailers.Where(x => x.SaleOfficerID == soid && x.BusinessStatusID == 2 && x.Status == true).Select(x => x.ID).Count();
                         var completedCount = db.Retailers.Where(x => x.SaleOfficerID == soid && x.BusinessStatusID == 3 && x.Status == true).Select(x => x.ID).Count();
+                        var inactiveCount = inactiveStatusId > 0
+                            ? db.Retailers.Where(x => x.SaleOfficerID == soid && x.BusinessStatusID == inactiveStatusId && x.Status == true).Select(x => x.ID).Count()
+                            : 0;
+                        var deletedCount = deletedStatusId > 0
+                            ? db.Retailers.Where(x => x.SaleOfficerID == soid && x.BusinessStatusID == deletedStatusId && x.Status == true).Select(x => x.ID).Count()
+                            : 0;
                         var prospectsCount = db.Retailers.Where(x => x.SaleOfficerID == soid && x.Status == true
                             && (x.BusinessStatusID == null || x.BusinessStatusID == 0)
                             && x.CustomerType == "Prospect").Select(x => x.ID).Count();
@@ -2719,6 +2734,8 @@ namespace FOS.Web.UI.Controllers
                         comlist.Active = activeCount;
                         comlist.Completed = completedCount;
                         comlist.Lost = lostCount;
+                        comlist.InActive = inactiveCount;
+                        comlist.Deleted = deletedCount;
                         comlist.Unassigned = unassignedCount;
                         comlist.TotalCustomers = tradecount + Housingcount + Corporatecount + AllPurposecount;
 
@@ -2742,7 +2759,7 @@ namespace FOS.Web.UI.Controllers
                 
                 StringWriter sw = new StringWriter();
 
-                sw.WriteLine("\"Saleofficer Name\",\"SO Code\",\"Segment\",\"Regional Head\",\"Region\",\"Primary City\",\"Prospects\",\"Existing\",\"Active\",\"Completed\",\"Lost\",\"Unassigned\",\"Total Customers\",\"Trade \",\"Housing \",\"Corporate \",\"AllPurpose \",\"Trade Visits \",\"Housing Visits \",\"Corporate Visits \",\"All Purpose Visits \",\"Total Visits \"");
+                sw.WriteLine("\"Saleofficer Name\",\"SO Code\",\"Segment\",\"Regional Head\",\"Region\",\"Primary City\",\"Prospects\",\"Existing\",\"Active\",\"Completed\",\"Lost\",\"InActive\",\"Deleted\",\"Unassigned\",\"Total Customers\",\"Trade \",\"Housing \",\"Corporate \",\"AllPurpose \",\"Trade Visits \",\"Housing Visits \",\"Corporate Visits \",\"All Purpose Visits \",\"Total Visits \"");
 
                 Response.ClearContent();
                 Response.AddHeader("content-disposition", "attachment;filename=SSSaleSummaryReport" + DateTime.Now + ".csv");
@@ -2751,7 +2768,7 @@ namespace FOS.Web.UI.Controllers
 
                 foreach (var retailer in list)
                 {
-                    sw.WriteLine(string.Format("\"{0}\",\"{1}\",\"{2}\",\"{3}\",\"{4}\",\"{5}\",\"{6}\",\"{7}\",\"{8}\",\"{9}\",\"{10}\",\"{11}\",\"{12}\",\"{13}\",\"{14}\",\"{15}\",\"{16}\",\"{17}\",\"{18}\",\"{19}\",\"{20}\",\"{21}\"",
+                    sw.WriteLine(string.Format("\"{0}\",\"{1}\",\"{2}\",\"{3}\",\"{4}\",\"{5}\",\"{6}\",\"{7}\",\"{8}\",\"{9}\",\"{10}\",\"{11}\",\"{12}\",\"{13}\",\"{14}\",\"{15}\",\"{16}\",\"{17}\",\"{18}\",\"{19}\",\"{20}\",\"{21}\",\"{22}\",\"{23}\"",
 
                     retailer.Name,
                     retailer.SOCode,
@@ -2764,6 +2781,8 @@ namespace FOS.Web.UI.Controllers
                     retailer.Active,
                     retailer.Completed,
                     retailer.Lost,
+                    retailer.InActive,
+                    retailer.Deleted,
                     retailer.Unassigned,
                     retailer.TotalCustomers,
 
