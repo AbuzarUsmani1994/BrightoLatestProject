@@ -24,23 +24,23 @@ namespace FOS.AdminPanel
 
                 using (FOSDataModel dbContext = new FOSDataModel())
                 {
-                    User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower() && u.Password == password).FirstOrDefault();
+                    User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower()).FirstOrDefault();
                     if (CurrentUser == null)
                     {
                         return -1;
                     }
 
-                    if(CurrentUser.UserName.ToLower() != userName.ToLower()) 
+                    if(CurrentUser.UserName.ToLower() != userName.ToLower())
                     {
                         return -1;
                     }
 
                     if (CurrentUser!=null)
                     {
-                        if (CurrentUser.Password == password)
+                        if (FOS.Shared.PasswordHasher.VerifyUserPassword(dbContext.Database.Connection.ConnectionString, CurrentUser.ID, password, CurrentUser.Password))
                         {
                             //conditions matched
-                            return CurrentUser.ID; 
+                            return CurrentUser.ID;
                         }
                         else
                         {
@@ -75,7 +75,7 @@ namespace FOS.AdminPanel
 
                 using (FOSDataModel dbContext = new FOSDataModel())
                 {
-                    User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower() && u.Password == password).FirstOrDefault();
+                    User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower()).FirstOrDefault();
                     if (CurrentUser == null)
                     {
                         return "-1";
@@ -88,7 +88,7 @@ namespace FOS.AdminPanel
 
                     if (CurrentUser != null)
                     {
-                        if (CurrentUser.Password == password)
+                        if (FOS.Shared.PasswordHasher.VerifyUserPassword(dbContext.Database.Connection.ConnectionString, CurrentUser.ID, password, CurrentUser.Password))
                         {
                             //conditions matched
                             return CurrentUser.ID.ToString();

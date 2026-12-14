@@ -28,7 +28,7 @@ namespace FOS.Web.UI.Controllers.API
                     //ADD New Retailer 
                     retailerObj = db.SaleOfficers.Where(u => u.ID == rm.SOID).FirstOrDefault();
 
-                    retailerObj.Password = rm.password;
+                    retailerObj.Password = FOS.Shared.PasswordHasher.SetSaleOfficerPassword(db.Database.Connection.ConnectionString, retailerObj.ID, rm.password);
                     DateTime serverTime = DateTime.Now; // gives you current Time in server timeZone
                     DateTime utcTime = serverTime.ToUniversalTime(); // convert it to Utc using timezone setting of server computer
 

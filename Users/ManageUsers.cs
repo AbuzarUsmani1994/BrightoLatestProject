@@ -30,7 +30,12 @@ namespace FOS.AdminPanel
                         {
                             UserObj.ID = dbContext.Users.OrderByDescending(u => u.ID).Select(u => u.ID).FirstOrDefault() + 1;
                             UserObj.UserName = obj.UserName;
-                            UserObj.Password = obj.Password;
+                            // The new row doesn't exist yet, so the salt can't be written via
+                            // PasswordSalt's raw UPDATE (it would match zero rows) until after
+                            // this row is inserted below - hash with a salt now, persist that
+                            // same salt once SaveChanges() below has actually created the row.
+                            Guid newUserPasswordSalt = Guid.NewGuid();
+                            UserObj.Password = FOS.Shared.PasswordHasher.ComputeUserHash(newUserPasswordSalt, obj.Password);
                             UserObj.EmailID = obj.EmailID;
                             UserObj.PhoneNo = obj.PhoneNo;
                             UserObj.Address = obj.Address;
@@ -49,6 +54,7 @@ namespace FOS.AdminPanel
                             UserObj.ModifiedDate = DateTime.Now;
                             dbContext.Users.Add(UserObj);
                             dbContext.SaveChanges();
+                            FOS.Shared.PasswordHasher.SetUserSalt(dbContext.Database.Connection.ConnectionString, UserObj.ID, newUserPasswordSalt);
 
                             var usr = dbContext.Users.Where(u => u.ID == UserObj.ID).FirstOrDefault();
                             var role = dbContext.Roles.Where(r => r.RoleID == obj.RoleID).FirstOrDefault();
@@ -61,7 +67,15 @@ namespace FOS.AdminPanel
                             UserObj = dbContext.Users.Where(u => u.ID == obj.ID).FirstOrDefault();
 
                             UserObj.UserName = obj.UserName;
-                            UserObj.Password = obj.Password;
+                            // The Edit form pre-fills this field with the row's current
+                            // (hashed) Password value, so most saves submit it back
+                            // unchanged - only re-hash (with a fresh salt) when it's
+                            // actually different from what's already stored, otherwise
+                            // leave Password/PasswordSalt untouched.
+                            if (obj.Password != UserObj.Password)
+                            {
+                                UserObj.Password = FOS.Shared.PasswordHasher.SetUserPassword(dbContext.Database.Connection.ConnectionString, UserObj.ID, obj.Password);
+                            }
                             UserObj.EmailID = obj.EmailID;
                             UserObj.PhoneNo = obj.PhoneNo;
                             UserObj.Address = obj.Address;

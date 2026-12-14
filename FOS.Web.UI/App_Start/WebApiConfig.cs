@@ -30,7 +30,11 @@ namespace FOS.Web.UI
 
             GlobalConfiguration.Configuration.Formatters.JsonFormatter.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore;
 
-            GlobalConfiguration.Configuration.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Always; 
+            // Always was leaking full exception details (stack traces, SQL error text,
+            // internal file paths) to every API caller on any unhandled error. Default
+            // only includes that detail for local requests, matching the site's own
+            // customErrors config otherwise.
+            GlobalConfiguration.Configuration.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Default;
            // config.EnableQuerySupport();
         }
     }

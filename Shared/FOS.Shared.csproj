@@ -105,6 +105,7 @@
     <Compile Include="ManageItem.cs" />
     <Compile Include="NationalUser.cs" />
     <Compile Include="OrderSummeryReportData.cs" />
+    <Compile Include="PasswordHasher.cs" />
     <Compile Include="SchemeData.cs" />
     <Compile Include="SendSMSData.cs" />
     <Compile Include="ZoneData.cs" />

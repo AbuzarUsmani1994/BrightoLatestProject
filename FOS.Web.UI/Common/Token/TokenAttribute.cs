@@ -42,57 +42,42 @@ namespace FOS.Web.UI.Common.Token
                 string[] parts = key.Split(new char[] { ':' });
                 if (parts.Length == 2)
                 {
-                    // Get the hash message, username, and timestamp.
+                    // Get the plaintext password and username the token was issued for.
                     string hash = Base64Decode(parts[0]);
                     string username = Base64Decode(parts[1]);
                     FOSDataModel db = new FOSDataModel();
+                    string connectionString = db.Database.Connection.ConnectionString;
 
                     if (isRegionalHead)
                     {
-                        var UserName = db.Users.Where(s => s.UserName == username && s.Password == hash).Select(s => s.UserName).FirstOrDefault();
-                        var Password = db.Users.Where(s => s.UserName == username && s.Password == hash).Select(s => s.Password).FirstOrDefault();
+                        var user = db.Users.Where(s => s.UserName.ToLower() == username).FirstOrDefault();
 
-                        if (username == UserName.ToLower())
+                        if (user != null && FOS.Shared.PasswordHasher.VerifyUserPassword(connectionString, user.ID, hash, user.Password))
                         {
-                            if (hash == Password.ToLower())
-                            {
-                                // Hash the message with the key to generate a token.
-                                string computedToken = GenerateToken(username, hash);
-                                // Compare the computed token with the one supplied and ensure they match.
-                                result = (token == computedToken);
-                            }
-                            else
-                            {
-                                //Wrong Password 
-                            }
+                            // Hash the message with the key to generate a token.
+                            string computedToken = GenerateToken(username, hash);
+                            // Compare the computed token with the one supplied and ensure they match.
+                            result = (token == computedToken);
                         }
                         else
                         {
-                            //Wrong UserName 
+                            //Wrong UserName or Password
                         }
                     }
                     else
                     {
-                        var UserName = db.SaleOfficers.Where(s => s.UserName == username && s.Password == hash).Select(s => s.UserName).FirstOrDefault();
-                        var Password = db.SaleOfficers.Where(s => s.UserName == username && s.Password == hash).Select(s => s.Password).FirstOrDefault();
+                        var so = db.SaleOfficers.Where(s => s.UserName.Trim().ToLower() == username).FirstOrDefault();
 
-                        if (username == UserName.Trim().ToLower())
+                        if (so != null && FOS.Shared.PasswordHasher.VerifySaleOfficerPassword(connectionString, so.ID, hash, so.Password))
                         {
-                            if (hash == Password.ToLower())
-                                {
-                                // Hash the message with the key to generate a token.
-                                string computedToken = GenerateToken(username, hash);
-                                // Compare the computed token with the one supplied and ensure they match.
-                                result = (token == computedToken);
-                            }
-                            else
-                            {
-                                //Wrong Password 
-                            }
+                            // Hash the message with the key to generate a token.
+                            string computedToken = GenerateToken(username, hash);
+                            // Compare the computed token with the one supplied and ensure they match.
+                            result = (token == computedToken);
                         }
                         else
                         {
-                            //Wrong UserName 
+                            //Wrong UserName or Password
                         }
                     }
                 }

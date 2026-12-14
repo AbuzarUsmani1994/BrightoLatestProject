@@ -767,7 +767,12 @@ namespace FOS.Setup
                         saleofficerObj.ID = dbContext.SaleOfficers.OrderByDescending(u => u.ID).Select(u => u.ID).FirstOrDefault() + 1;
                         saleofficerObj.Name = obj.Name;
                         saleofficerObj.UserName = obj.UserName;
-                        saleofficerObj.Password = obj.Password;
+                        // The new row doesn't exist yet, so the salt can't be written via
+                        // PasswordSalt's raw UPDATE (it would match zero rows) until after
+                        // this row is inserted below - hash with a salt now, persist that
+                        // same salt once SaveChanges() below has actually created the row.
+                        Guid newSaleOfficerPasswordSalt = Guid.NewGuid();
+                        saleofficerObj.Password = FOS.Shared.PasswordHasher.ComputeSaleOfficerHash(newSaleOfficerPasswordSalt, obj.Password);
                         saleofficerObj.RegionalHeadID = obj.RegionalHeadID;
                         saleofficerObj.CityID = 900;
                         saleofficerObj.RangeID = 6;
@@ -791,6 +796,7 @@ namespace FOS.Setup
 
                         dbContext.SaleOfficers.Add(saleofficerObj);
                         dbContext.SaveChanges();
+                        FOS.Shared.PasswordHasher.SetSaleOfficerSalt(dbContext.Database.Connection.ConnectionString, saleofficerObj.ID, newSaleOfficerPasswordSalt);
                     }
                     else
                     {
@@ -798,7 +804,15 @@ namespace FOS.Setup
                         saleofficerObj = dbContext.SaleOfficers.Where(u => u.ID == obj.ID).FirstOrDefault();
                         saleofficerObj.Name = obj.Name;
                         saleofficerObj.UserName = obj.UserName;
-                        saleofficerObj.Password = obj.Password;
+                        // The Edit form pre-fills this field with the row's current
+                        // (hashed) Password value, so most saves submit it back
+                        // unchanged - only re-hash (with a fresh salt) when it's
+                        // actually different from what's already stored, otherwise
+                        // leave Password/PasswordSalt untouched.
+                        if (obj.Password != saleofficerObj.Password)
+                        {
+                            saleofficerObj.Password = FOS.Shared.PasswordHasher.SetSaleOfficerPassword(dbContext.Database.Connection.ConnectionString, saleofficerObj.ID, obj.Password);
+                        }
                         saleofficerObj.RangeID = 6;
                         saleofficerObj.RegionalHeadID = obj.RegionalHeadID;
                         saleofficerObj.CityID = obj.RegionID;

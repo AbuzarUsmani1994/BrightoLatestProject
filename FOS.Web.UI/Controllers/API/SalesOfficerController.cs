@@ -25,8 +25,11 @@ namespace FOS.Web.UI.Controllers.API
             try
             {
                 string Token;
-                var SO = db.SaleOfficers.Where(s => s.UserName.ToLower().Equals(name.ToLower()) && s.Password.ToLower().Equals(password.ToLower())).FirstOrDefault();
-
+                var SO = db.SaleOfficers.Where(s => s.UserName.ToLower().Equals(name.ToLower())).FirstOrDefault();
+                if (SO != null && !FOS.Shared.PasswordHasher.VerifySaleOfficerPassword(db.Database.Connection.ConnectionString, SO.ID, password, SO.Password))
+                {
+                    SO = null;
+                }
 
                 if (SO != null)
                 {
@@ -65,7 +68,11 @@ namespace FOS.Web.UI.Controllers.API
                 }
                 else if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(password))
                 {
-                    var user = db.Users.Where(p => p.UserName.ToLower().Equals(name.ToLower()) && p.Password.ToLower().Equals(password.ToLower())).FirstOrDefault();
+                    var user = db.Users.Where(p => p.UserName.ToLower().Equals(name.ToLower())).FirstOrDefault();
+                    if (user != null && !FOS.Shared.PasswordHasher.VerifyUserPassword(db.Database.Connection.ConnectionString, user.ID, password, user.Password))
+                    {
+                        user = null;
+                    }
                     if (user != null)
                     {
 

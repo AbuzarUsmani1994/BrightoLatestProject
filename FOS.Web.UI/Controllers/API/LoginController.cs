@@ -169,10 +169,9 @@ namespace FOS.Web.UI.Controllers.API
                 if (inModel.UserName != null && inModel.Password != null)
                 {
                     var SO = db.SaleOfficers.Where(s => s.UserName.ToLower().Equals(inModel.UserName.ToLower())
-                        && s.Password.ToLower().Equals(inModel.Password.ToLower())
                         && s.IsActive == true).FirstOrDefault();
 
-                    if (SO != null)
+                    if (SO != null && FOS.Shared.PasswordHasher.VerifySaleOfficerPassword(db.Database.Connection.ConnectionString, SO.ID, inModel.Password, SO.Password))
                     {
                         // DeviceID validation logic
                         if (string.IsNullOrEmpty(SO.DeviceID))
