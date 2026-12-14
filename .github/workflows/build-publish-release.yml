@@ -1,0 +1,73 @@
+name: Build Publish for Git Release
+
+# Manual only - never triggered by push, so this never runs automatically
+# and never touches the live IIS site. It builds the app the same way the
+# (currently disabled) deploy workflow does, then ships the published
+# output as a GitHub Release asset instead of deploying it anywhere.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build-and-release:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Needed for the build to succeed (MSBuild's WebPublish target expects
+      # Web.config to exist), but this real file never leaves this step -
+      # it gets overwritten with a placeholder before packaging, below.
+      - name: Restore production Web.config for the build only
+        shell: powershell
+        run: Copy-Item -Path "E:\BrightoPublish\Web.config" -Destination "FOS.Web.UI\Web.config" -Force
+
+      - name: Setup MSBuild
+        shell: powershell
+        run: >
+          Add-Content -Path $env:GITHUB_PATH
+          -Value "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin"
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore SaleForceApp.sln
+
+      - name: Build and publish FOS.Web.UI
+        run: >
+          msbuild FOS.Web.UI\FOS.Web.UI.csproj
+          "/t:Build;WebPublish"
+          /p:Configuration=Release
+          /p:DeployOnBuild=true
+          /p:WebPublishMethod=FileSystem
+          /p:PublishUrl="${{ runner.temp }}\publish"
+          /p:DeleteExistingFiles=false
+          /verbosity:minimal
+
+      # Swap the real Web.config for the placeholder INSIDE THE PUBLISHED
+      # OUTPUT ONLY, before anything is zipped or uploaded. The real secrets
+      # never reach the zip, the release, or GitHub.
+      - name: Replace Web.config with placeholder before packaging
+        shell: powershell
+        run: >
+          Copy-Item -Path ".deploy\Web.config.placeholder"
+          -Destination "${{ runner.temp }}\publish\Web.config" -Force
+
+      - name: Zip published output
+        shell: powershell
+        run: >
+          Compress-Archive -Path "${{ runner.temp }}\publish\*"
+          -DestinationPath "${{ runner.temp }}\BrightoPublish-${{ github.run_number }}.zip"
+
+      - name: Publish as a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: publish-${{ github.run_number }}
+          name: "Build publish ${{ github.run_number }} (${{ github.sha }})"
+          body: >
+            Published build output for commit ${{ github.sha }}.
+            Web.config in this archive is a placeholder, not the live
+            production configuration - see .deploy/Web.config.placeholder.
+          files: ${{ runner.temp }}\BrightoPublish-${{ github.run_number }}.zip

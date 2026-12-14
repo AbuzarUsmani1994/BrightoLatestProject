@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PLACEHOLDER Web.config - this is NOT the real production configuration.
+
+  The actual Web.config (with the live database connection string and
+  credentials) exists only on the production server and is intentionally
+  gitignored (see FOS.Web.UI/Web.config in .gitignore) so it never ends up
+  in source control. This file exists only so the build published for the
+  Git release has a complete folder structure - it is not a working config
+  and must not be used to run the application.
+-->
+<configuration>
+  <connectionStrings>
+    <add name="FOSDataModel"
+         connectionString="metadata=res://*/FOSDataModel.csdl|res://*/FOSDataModel.ssdl|res://*/FOSDataModel.msl;provider=System.Data.SqlClient;provider connection string=&quot;Data Source=REPLACE_WITH_REAL_SERVER;Initial Catalog=REPLACE_WITH_REAL_DB;Integrated Security=True;Connection Timeout=240;MultipleActiveResultSets=True;App=EntityFramework&quot;"
+         providerName="System.Data.EntityClient" />
+  </connectionStrings>
+  <system.web>
+    <compilation debug="false" targetFramework="4.8" />
+    <customErrors mode="RemoteOnly" />
+  </system.web>
+</configuration>
