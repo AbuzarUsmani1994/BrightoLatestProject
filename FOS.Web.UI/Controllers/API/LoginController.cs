@@ -168,11 +168,25 @@ namespace FOS.Web.UI.Controllers.API
 
                 if (inModel.UserName != null && inModel.Password != null)
                 {
+                    if (FOS.Shared.LoginAttemptLimiter.IsBlocked("SaleOfficer", inModel.UserName))
+                    {
+                        return new Result<LoginResponse>
+                        {
+                            Data = null,
+                            Message = "Invalid username or password",
+                            ResultType = ResultType.Failure,
+                            Exception = null,
+                            ValidationErrors = null
+                        };
+                    }
+
                     var SO = db.SaleOfficers.Where(s => s.UserName.ToLower().Equals(inModel.UserName.ToLower())
                         && s.IsActive == true).FirstOrDefault();
 
                     if (SO != null && FOS.Shared.PasswordHasher.VerifySaleOfficerPassword(db.Database.Connection.ConnectionString, SO.ID, inModel.Password, SO.Password))
                     {
+                        FOS.Shared.LoginAttemptLimiter.RecordSuccess("SaleOfficer", inModel.UserName);
+
                         // DeviceID validation logic
                         if (string.IsNullOrEmpty(SO.DeviceID))
                         {
@@ -314,6 +328,7 @@ namespace FOS.Web.UI.Controllers.API
                     }
                     else
                     {
+                        FOS.Shared.LoginAttemptLimiter.RecordFailure("SaleOfficer", inModel.UserName);
                         return new Result<LoginResponse>
                         {
                             Data = null,

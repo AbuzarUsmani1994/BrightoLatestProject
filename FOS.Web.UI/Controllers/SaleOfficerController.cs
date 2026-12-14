@@ -135,14 +135,22 @@ namespace FOS.Web.UI.Controllers
         {
             try
             {
-                // Your database update logic here
-                // Example using Entity Framework:
+                // This clears the one-device login lock, so it must only be callable by
+                // a logged-in admin - previously had no auth check at all (CustomAuthorize
+                // on other actions in this controller is a no-op, so it wasn't relied on here either).
+                int currentAdminUserId = FOS.Web.UI.Common.SessionManager.Get<int>("UserID");
+                if (currentAdminUserId <= 0)
+                {
+                    return Json(new { success = false, message = "You must be logged in to perform this action." });
+                }
 
                 var saleOfficer = dbContext.SaleOfficers.Find(saleOfficerID);
                 if (saleOfficer != null)
                 {
                     saleOfficer.DeviceID = null; // or whatever your column name is
                     dbContext.SaveChanges();
+
+                    Shared.Diagnostics.Logging.Log.Instance.Info("DeviceID reset for SaleOfficerID " + saleOfficerID + " by UserID " + currentAdminUserId);
 
                     return Json(new { success = true, message = "IMEI/DeviceID has been reset successfully for Sales Officer." });
                 }

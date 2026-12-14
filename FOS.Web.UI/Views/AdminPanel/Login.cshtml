@@ -148,6 +148,10 @@
                         if (data.status == -2) {
                             alertify.error('Password Is incorrect.');
                         }
+
+                        if (data.status == -4) {
+                            alertify.error('Too many failed attempts. Please try again in a few minutes.');
+                        }
                     },
                     beforeSend: function () {
                         $("#btnLogin").hide();

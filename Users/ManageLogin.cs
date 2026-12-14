@@ -22,6 +22,14 @@ namespace FOS.AdminPanel
             try
             {
 
+                // Read-only check: recording of failures/success happens only in UserAuthTest
+                // below, since AdminPanelController.UserAuth calls both methods on every
+                // attempt - recording here too would double-count each attempt.
+                if (FOS.Shared.LoginAttemptLimiter.IsBlocked("User", userName))
+                {
+                    return -4;
+                }
+
                 using (FOSDataModel dbContext = new FOSDataModel())
                 {
                     User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower()).FirstOrDefault();
@@ -73,11 +81,19 @@ namespace FOS.AdminPanel
             try
             {
 
+                // The result returned here (not UserAuth's) is what the browser actually
+                // sees as "status" - this is the single place that records attempts.
+                if (FOS.Shared.LoginAttemptLimiter.IsBlocked("User", userName))
+                {
+                    return "-4";
+                }
+
                 using (FOSDataModel dbContext = new FOSDataModel())
                 {
                     User CurrentUser = dbContext.Users.Where(u => u.UserName.ToLower() == userName.ToLower()).FirstOrDefault();
                     if (CurrentUser == null)
                     {
+                        FOS.Shared.LoginAttemptLimiter.RecordFailure("User", userName);
                         return "-1";
                     }
 
@@ -91,11 +107,13 @@ namespace FOS.AdminPanel
                         if (FOS.Shared.PasswordHasher.VerifyUserPassword(dbContext.Database.Connection.ConnectionString, CurrentUser.ID, password, CurrentUser.Password))
                         {
                             //conditions matched
+                            FOS.Shared.LoginAttemptLimiter.RecordSuccess("User", userName);
                             return CurrentUser.ID.ToString();
                         }
                         else
                         {
                             //invalid Password
+                            FOS.Shared.LoginAttemptLimiter.RecordFailure("User", userName);
                             return "-2";
                         }
                     }
