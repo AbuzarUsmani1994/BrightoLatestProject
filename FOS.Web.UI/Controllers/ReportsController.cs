@@ -3901,7 +3901,8 @@ namespace FOS.Web.UI.Controllers
             using (var cmd = new SqlCommand(@"
                 SELECT dv.TradePartyID, dv.DateSelected AS CreatedDate, dv.CreatedOn AS PunchingDate,
                        head.Name AS HeadName, so.Name AS SOName, reg.Name AS RegionName,
-                       tp.ShopName AS TraderName, city.Name AS CityName, r.ShopName AS CustomerName
+                       tp.ShopName AS TraderName, city.Name AS CityName, r.ShopName AS CustomerName,
+                       dv.TotalLiters
                 FROM dbo.Tbl_DealerVerification dv
                 LEFT JOIN dbo.SaleOfficers so ON dv.SOID = so.ID
                 LEFT JOIN dbo.RegionalHeads head ON so.RegionalHeadID = head.ID
@@ -3935,7 +3936,7 @@ namespace FOS.Web.UI.Controllers
                             TraderName = reader["TraderName"] as string,
                             CityName = reader["CityName"] as string,
                             CustomerName = reader["CustomerName"] as string,
-                            TotalLiters = "0.00",
+                            TotalLiters = reader["TotalLiters"] == DBNull.Value ? "0.00" : Convert.ToDecimal(reader["TotalLiters"]).ToString("0.00"),
                             IncentiveValue = "0.00",
                             TotalPrice = "0.00",
                             SalesTax = "0.00",

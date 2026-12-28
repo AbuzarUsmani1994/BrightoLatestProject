@@ -2661,7 +2661,7 @@ namespace FOS.Setup
                     SELECT dv.ID, dv.SOID, so.Name AS SaleOfficerName, dv.TradePartyID,
                            tp.ShopName AS TradePartyName, dv.Picture, r.ShopName, r.Address,
                            r.RegionID, reg.Name AS RegionName, dv.ClaimManagerLatestStatus,
-                           dv.DateSelected, dv.CreatedOn
+                           dv.DateSelected, dv.CreatedOn, dv.TotalLiters
                     FROM dbo.Tbl_DealerVerification dv
                     JOIN dbo.Retailers r ON dv.CustomerID = r.ID
                     LEFT JOIN dbo.Retailers tp ON dv.TradePartyID = tp.ID
@@ -2693,7 +2693,7 @@ namespace FOS.Setup
                                 RegionName = reader["RegionName"] as string,
                                 RetailerAddress = reader["Address"] as string,
                                 TotalSale = null,
-                                TotalLiters = null,
+                                TotalLiters = reader["TotalLiters"] == DBNull.Value ? (decimal?)null : Convert.ToDecimal(reader["TotalLiters"]),
                                 ClaimDate = reader["DateSelected"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["DateSelected"]),
                                 AssignDate = reader["CreatedOn"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(reader["CreatedOn"])
                             });

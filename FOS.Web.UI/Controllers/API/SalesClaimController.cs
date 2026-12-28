@@ -192,9 +192,9 @@ namespace FOS.Web.UI.Controllers.API
                 using (var conn = new SqlConnection(db.Database.Connection.ConnectionString))
                 using (var cmd = new SqlCommand(@"
                     INSERT INTO dbo.Tbl_DealerVerification
-                        (SOID, SegmentID, CustomerID, TradePartyID, TradeEmployeeID, DateSelected, Picture, Status, CreatedOn, IsActive)
+                        (SOID, SegmentID, CustomerID, TradePartyID, TradeEmployeeID, DateSelected, Picture, TotalLiters, Status, CreatedOn, IsActive)
                     VALUES
-                        (@SOID, @SegmentID, @CustomerID, @TradePartyID, @TradeEmployeeID, @DateSelected, @Picture, @Status, GETDATE(), 1)", conn))
+                        (@SOID, @SegmentID, @CustomerID, @TradePartyID, @TradeEmployeeID, @DateSelected, @Picture, @TotalLiters, @Status, GETDATE(), 1)", conn))
                 {
                     cmd.Parameters.AddWithValue("@SOID", rm.SaleOfficerId);
                     cmd.Parameters.AddWithValue("@SegmentID", rm.SegmentID);
@@ -203,6 +203,7 @@ namespace FOS.Web.UI.Controllers.API
                     cmd.Parameters.AddWithValue("@TradeEmployeeID", rm.TradeEmployeeID);
                     cmd.Parameters.AddWithValue("@DateSelected", rm.DateSelected);
                     cmd.Parameters.AddWithValue("@Picture", (object)picturePath ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@TotalLiters", rm.TotalLiters);
                     cmd.Parameters.AddWithValue("@Status", "InProgress");
 
                     conn.Open();
