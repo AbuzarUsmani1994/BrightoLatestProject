@@ -558,6 +558,8 @@
     <Compile Include="Controllers\API\HousingVisitsPicUploadController.cs" />
     <Compile Include="Controllers\API\DeleteApprovalListController.cs" />
     <Compile Include="Controllers\API\DeleteClaimController.cs" />
+    <Compile Include="Controllers\API\DeleteClaimImageController.cs" />
+    <Compile Include="Controllers\API\UploadClaimImageController.cs" />
     <Compile Include="Controllers\API\GetNotificationRelatedToSOController.cs" />
     <Compile Include="Controllers\API\GetBusinessTypesRelatedToSegmentController.cs" />
     <Compile Include="Controllers\API\GetAttendanceRelatedToSOController.cs" />
