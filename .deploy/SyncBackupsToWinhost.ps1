@@ -7,17 +7,23 @@
     on the production server, via a Scheduled Task every 6 hours.
 
 .SETUP (run once, on the server)
-    1. Store the Winhost FTP credentials, encrypted (DPAPI, tied to this
-       Windows account/machine - only decryptable here). Run this
-       INTERACTIVELY on the server itself - never paste real credentials
-       into a chat conversation:
+    1. Store the Winhost FTP credentials, encrypted with an explicit key
+       file (not plain DPAPI - that only decrypts for the SAME Windows
+       account that encrypted it, which breaks under a SYSTEM-run Scheduled
+       Task). Run this INTERACTIVELY on the server itself - never paste
+       real credentials into a chat conversation:
+
+        $key = New-Object byte[] 32
+        [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($key)
+        [IO.File]::WriteAllBytes("C:\Scripts\ftp_key.bin", $key)
 
         $cred = Get-Credential -Message "Enter your Winhost FTP username and password"
         $cred.UserName | Set-Content "C:\Scripts\ftp_user.txt"
-        $cred.Password | ConvertFrom-SecureString | Set-Content "C:\Scripts\ftp_cred.txt"
+        $cred.Password | ConvertFrom-SecureString -Key $key | Set-Content "C:\Scripts\ftp_cred.txt"
 
-       (Skip this if you already did it for the other backup scripts - the
-       same two files are reused here.)
+       If you set this up before with the old (DPAPI-only) method, redo it
+       with the above - the old ftp_cred.txt is not readable with a -Key and
+       needs to be regenerated this way.
 
     2. IMPORTANT - the Winhost FTP account's root IS the public website's
        folder (confirmed: "Path to root" in Winhost's Site Manager matches
@@ -73,17 +79,33 @@ param(
     [int]$FtpPort = 21,
     [string]$FtpUserFile = "C:\Scripts\ftp_user.txt",
     [string]$FtpCredFile = "C:\Scripts\ftp_cred.txt",
+    [string]$FtpKeyFile = "C:\Scripts\ftp_key.bin",
     [string[]]$DbNames = @("Brightoo", "BrightoUAE"),
     # Reserved ASP.NET folder - IIS blocks direct web requests to anything
     # under here automatically, so it's safe even though FTP root is the
     # live public website's folder. Do NOT change this to a plain folder
     # name without adding its own access-denial Web.config.
-    [string]$RemoteDirectory = "App_Data"
+    [string]$RemoteDirectory = "App_Data",
+    [string]$LogFile = "C:\Scripts\SyncBackupsToWinhost.log"
 )
 
+# Task Scheduler's History only shows its own internal events (started/
+# completed) - it never captures this script's own Write-Output/Write-Error
+# text, which otherwise just vanishes on a non-interactive run. Logging
+# everything to a file is the only way to see what actually happened on a
+# scheduled (SYSTEM) run versus a manual one.
+Start-Transcript -Path $LogFile -Append | Out-Null
+
+# Uses an explicit key file (ftp_key.bin) rather than relying on the default
+# per-Windows-account DPAPI protection - ConvertTo-SecureString/ConvertFrom-
+# SecureString with no -Key only decrypts correctly for the SAME Windows
+# account that encrypted it. The Scheduled Task runs as SYSTEM, not whatever
+# interactive account ran the one-time setup, so the default DPAPI scoping
+# silently fails there even though it works fine when run manually.
 function Get-FtpCredential {
+    $key = [IO.File]::ReadAllBytes($FtpKeyFile)
     $ftpUser = Get-Content $FtpUserFile
-    $securePassword = Get-Content $FtpCredFile | ConvertTo-SecureString
+    $securePassword = Get-Content $FtpCredFile | ConvertTo-SecureString -Key $key
     $ftpPassword = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword))
     return New-Object System.Net.NetworkCredential($ftpUser, $ftpPassword)
 }
@@ -125,11 +147,17 @@ function Send-FileToFtp {
         $response = $request.GetResponse()
         Write-Output "Uploaded $RemoteFileName to $FtpHost - Status: $($response.StatusDescription)"
         $response.Close()
+        return $true
     } catch {
         Write-Error "Upload of $RemoteFileName failed: $($_.Exception.Message) - check ftp_user.txt/ftp_cred.txt hold the correct Winhost FTP username/password."
+        return $false
     }
 }
 
+# Returns $true/$false so the caller can track overall success and exit with
+# a non-zero code on failure - otherwise Task Scheduler reports "completed"
+# even when every upload silently failed, since Write-Error alone doesn't
+# fail the script.
 function Sync-LatestBackup {
     param([string]$LocalFolder, [string]$FilePrefix, [string]$RemoteFileName, [System.Net.NetworkCredential]$Credential)
 
@@ -139,22 +167,47 @@ function Sync-LatestBackup {
 
     if (-not $latest) {
         Write-Error "No local backup found matching '$FilePrefix*.rar' in $LocalFolder - skipping."
-        return
+        return $false
     }
 
     Remove-RemoteFtpFile -RemoteFileName $RemoteFileName -Credential $Credential
-    Send-FileToFtp -LocalFilePath $latest.FullName -RemoteFileName $RemoteFileName -Credential $Credential
+    return Send-FileToFtp -LocalFilePath $latest.FullName -RemoteFileName $RemoteFileName -Credential $Credential
 }
 
-if ([string]::IsNullOrEmpty($FtpHost)) {
-    Write-Error "FtpHost is not set - pass -FtpHost when registering the Scheduled Task."
-    exit 1
+$scriptExitCode = 0
+try {
+    if ([string]::IsNullOrEmpty($FtpHost)) {
+        Write-Error "FtpHost is not set - pass -FtpHost when registering the Scheduled Task."
+        $scriptExitCode = 1
+    } else {
+        $credential = Get-FtpCredential
+        $allSucceeded = $true
+
+        foreach ($db in $DbNames) {
+            if (-not (Sync-LatestBackup -LocalFolder $DbBackupFolder -FilePrefix "$db`_" -RemoteFileName "$db`_latest.rar" -Credential $credential)) {
+                $allSucceeded = $false
+            }
+        }
+
+        if (-not (Sync-LatestBackup -LocalFolder $ImagesBackupFolder -FilePrefix "Images_" -RemoteFileName "Images_latest.rar" -Credential $credential)) {
+            $allSucceeded = $false
+        }
+
+        if (-not $allSucceeded) {
+            # Non-zero exit so Task Scheduler's "Last Run Result" actually
+            # reflects a real failure instead of showing success every time.
+            $scriptExitCode = 1
+        }
+    }
+} catch {
+    # Catches anything that would otherwise be an unhandled terminating
+    # error (e.g. Get-FtpCredential failing to read/decrypt the key or
+    # credential files) - without this, Stop-Transcript below would never
+    # run and the log would be silently missing the actual failure.
+    Write-Error "Unhandled error: $($_.Exception.Message)"
+    $scriptExitCode = 1
+} finally {
+    Stop-Transcript | Out-Null
 }
 
-$credential = Get-FtpCredential
-
-foreach ($db in $DbNames) {
-    Sync-LatestBackup -LocalFolder $DbBackupFolder -FilePrefix "$db`_" -RemoteFileName "$db`_latest.rar" -Credential $credential
-}
-
-Sync-LatestBackup -LocalFolder $ImagesBackupFolder -FilePrefix "Images_" -RemoteFileName "Images_latest.rar" -Credential $credential
+exit $scriptExitCode
