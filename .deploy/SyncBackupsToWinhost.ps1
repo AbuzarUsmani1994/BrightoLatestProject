@@ -121,9 +121,28 @@ function Remove-RemoteFtpFile {
         $response.Close()
         Write-Output "Deleted previous $RemoteFileName on $FtpHost"
     } catch {
-        # Not found on first run is expected/fine - anything else still lets
-        # the upload attempt proceed and surface its own error if real.
-        Write-Output "No previous $RemoteFileName to delete (or delete failed) - continuing."
+        # Previously swallowed the real error entirely - showing it now,
+        # since "not found" (expected/fine on the first run) and an actual
+        # access/lock problem on this exact file look identical otherwise.
+        Write-Output "Delete of $RemoteFileName did not succeed - $($_.Exception.Message) - continuing to upload attempt anyway."
+    }
+}
+
+function Get-RemoteFtpListing {
+    param([System.Net.NetworkCredential]$Credential)
+    try {
+        $ftpUri = "ftp://$FtpHost`:$FtpPort/$RemoteDirectory/"
+        $request = [System.Net.FtpWebRequest]::Create($ftpUri)
+        $request.Method = [System.Net.WebRequestMethods+Ftp]::ListDirectoryDetails
+        $request.Credentials = $Credential
+        $response = $request.GetResponse()
+        $reader = New-Object System.IO.StreamReader($response.GetResponseStream())
+        Write-Output "Current $RemoteDirectory listing on $FtpHost :"
+        Write-Output $reader.ReadToEnd()
+        $reader.Close()
+        $response.Close()
+    } catch {
+        Write-Output "Could not list $RemoteDirectory - $($_.Exception.Message)"
     }
 }
 
@@ -183,14 +202,28 @@ try {
         $credential = Get-FtpCredential
         $allSucceeded = $true
 
+        Get-RemoteFtpListing -Credential $credential
+
+        # Images processed FIRST now, not last - it was consistently the last
+        # file in the run that failed (regardless of which one that was),
+        # which points to something being exhausted partway through a run
+        # (bandwidth/request cap) rather than a problem specific to Images
+        # itself. If the failure now shifts to whichever DB file ends up
+        # last, that confirms it; if Images itself keeps failing even first,
+        # it isn't a "last in line" issue after all.
+        if (-not (Sync-LatestBackup -LocalFolder $ImagesBackupFolder -FilePrefix "Images_" -RemoteFileName "Images_latest.rar" -Credential $credential)) {
+            $allSucceeded = $false
+        }
+
+        # Short pause between uploads in case this is rate-limiting/
+        # throttling on Winhost's side rather than a hard quota.
+        Start-Sleep -Seconds 5
+
         foreach ($db in $DbNames) {
             if (-not (Sync-LatestBackup -LocalFolder $DbBackupFolder -FilePrefix "$db`_" -RemoteFileName "$db`_latest.rar" -Credential $credential)) {
                 $allSucceeded = $false
             }
-        }
-
-        if (-not (Sync-LatestBackup -LocalFolder $ImagesBackupFolder -FilePrefix "Images_" -RemoteFileName "Images_latest.rar" -Credential $credential)) {
-            $allSucceeded = $false
+            Start-Sleep -Seconds 5
         }
 
         if (-not $allSucceeded) {
