@@ -1360,6 +1360,9 @@
     <Compile Include="Tbl_SalesClaimMaster.cs">
       <DependentUpon>FOSDataModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Tbl_DealerVerification.cs">
+      <DependentUpon>FOSDataModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Tbl_SaveCall.cs">
       <DependentUpon>FOSDataModel.tt</DependentUpon>
     </Compile>

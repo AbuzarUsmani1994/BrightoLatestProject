@@ -1965,6 +1965,27 @@
           <Property Name="ClaimManagerLatestRemarks" Type="varchar" MaxLength="600" />
           <Property Name="ClaimManagerDate" Type="datetime" />
         </EntityType>
+        <EntityType Name="Tbl_DealerVerification">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="SOID" Type="int" />
+          <Property Name="SegmentID" Type="int" />
+          <Property Name="CustomerID" Type="int" />
+          <Property Name="TradePartyID" Type="int" />
+          <Property Name="TradeEmployeeID" Type="int" />
+          <Property Name="DateSelected" Type="datetime" />
+          <Property Name="Picture" Type="varchar" MaxLength="500" />
+          <Property Name="Status" Type="varchar" MaxLength="50" />
+          <Property Name="ApprovedBy" Type="int" />
+          <Property Name="ClaimManagerLatestStatus" Type="varchar" MaxLength="50" />
+          <Property Name="ClaimManagerLatestRemarks" Type="varchar" MaxLength="500" />
+          <Property Name="ClaimManagerDate" Type="datetime" />
+          <Property Name="CreatedOn" Type="datetime" Nullable="false" />
+          <Property Name="IsActive" Type="bit" Nullable="false" />
+          <Property Name="TotalLiters" Type="decimal" Precision="18" Scale="10" />
+        </EntityType>
         <EntityType Name="Tbl_SaveCall">
           <Key>
             <PropertyRef Name="ID" />
@@ -5196,6 +5217,7 @@ warning 6002: The table/view 'Brightoo.dbo.vActiveJobs' does not have a primary 
           <EntitySet Name="Tbl_RSMCheckList" EntityType="Self.Tbl_RSMCheckList" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tbl_RSMSummary" EntityType="Self.Tbl_RSMSummary" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tbl_SalesClaimMaster" EntityType="Self.Tbl_SalesClaimMaster" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Tbl_DealerVerification" EntityType="Self.Tbl_DealerVerification" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tbl_SaveCall" EntityType="Self.Tbl_SaveCall" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tbl_SaveComplaints" EntityType="Self.Tbl_SaveComplaints" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tbl_SaveConditionOfSubstrate" EntityType="Self.Tbl_SaveConditionOfSubstrate" Schema="dbo" store:Type="Tables" />
@@ -7573,6 +7595,7 @@ warning 6002: The table/view 'Brightoo.dbo.vActiveJobs' does not have a primary 
           </FunctionImport>
           <EntitySet Name="Tbl_ClaimDetail" EntityType="FOS_WallCoatModel.Tbl_ClaimDetail" />
           <EntitySet Name="Tbl_SalesClaimMaster" EntityType="FOS_WallCoatModel.Tbl_SalesClaimMaster" />
+          <EntitySet Name="Tbl_DealerVerification" EntityType="FOS_WallCoatModel.Tbl_DealerVerification" />
           <EntitySet Name="Tbl_ProductDetail" EntityType="FOS_WallCoatModel.Tbl_ProductDetail" />
           <FunctionImport Name="usp_GetClaimSummaryReport" ReturnType="Collection(FOS_WallCoatModel.usp_GetClaimSummaryReport_Result)">
             <Parameter Name="HeadId" Mode="In" Type="Int32" />
@@ -13249,6 +13272,27 @@ warning 6002: The table/view 'Brightoo.dbo.vActiveJobs' does not have a primary 
           <Property Name="ClaimManagerLatestStatus" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
           <Property Name="ClaimManagerLatestRemarks" Type="String" MaxLength="600" FixedLength="false" Unicode="false" />
           <Property Name="ClaimManagerDate" Type="DateTime" Precision="3" />
+        </EntityType>
+        <EntityType Name="Tbl_DealerVerification">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="SOID" Type="Int32" />
+          <Property Name="SegmentID" Type="Int32" />
+          <Property Name="CustomerID" Type="Int32" />
+          <Property Name="TradePartyID" Type="Int32" />
+          <Property Name="TradeEmployeeID" Type="Int32" />
+          <Property Name="DateSelected" Type="DateTime" Precision="3" />
+          <Property Name="Picture" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="Status" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="ApprovedBy" Type="Int32" />
+          <Property Name="ClaimManagerLatestStatus" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="ClaimManagerLatestRemarks" Type="String" MaxLength="500" FixedLength="false" Unicode="false" />
+          <Property Name="ClaimManagerDate" Type="DateTime" Precision="3" />
+          <Property Name="CreatedOn" Type="DateTime" Precision="3" Nullable="false" />
+          <Property Name="IsActive" Type="Boolean" Nullable="false" />
+          <Property Name="TotalLiters" Type="Decimal" Precision="18" Scale="10" />
         </EntityType>
         <EntityType Name="Tbl_ProductDetail">
           <Key>
@@ -19269,6 +19313,28 @@ warning 6002: The table/view 'Brightoo.dbo.vActiveJobs' does not have a primary 
                 <ScalarProperty Name="TotalLiters" ColumnName="TotalLiters" />
                 <ScalarProperty Name="TradePartyID" ColumnName="TradePartyID" />
                 <ScalarProperty Name="TradeEmployeeID" ColumnName="TradeEmployeeID" />
+                <ScalarProperty Name="CustomerID" ColumnName="CustomerID" />
+                <ScalarProperty Name="SegmentID" ColumnName="SegmentID" />
+                <ScalarProperty Name="SOID" ColumnName="SOID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Tbl_DealerVerification">
+            <EntityTypeMapping TypeName="FOS_WallCoatModel.Tbl_DealerVerification">
+              <MappingFragment StoreEntitySet="Tbl_DealerVerification">
+                <ScalarProperty Name="TotalLiters" ColumnName="TotalLiters" />
+                <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+                <ScalarProperty Name="CreatedOn" ColumnName="CreatedOn" />
+                <ScalarProperty Name="ClaimManagerDate" ColumnName="ClaimManagerDate" />
+                <ScalarProperty Name="ClaimManagerLatestRemarks" ColumnName="ClaimManagerLatestRemarks" />
+                <ScalarProperty Name="ClaimManagerLatestStatus" ColumnName="ClaimManagerLatestStatus" />
+                <ScalarProperty Name="ApprovedBy" ColumnName="ApprovedBy" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="Picture" ColumnName="Picture" />
+                <ScalarProperty Name="DateSelected" ColumnName="DateSelected" />
+                <ScalarProperty Name="TradeEmployeeID" ColumnName="TradeEmployeeID" />
+                <ScalarProperty Name="TradePartyID" ColumnName="TradePartyID" />
                 <ScalarProperty Name="CustomerID" ColumnName="CustomerID" />
                 <ScalarProperty Name="SegmentID" ColumnName="SegmentID" />
                 <ScalarProperty Name="SOID" ColumnName="SOID" />

@@ -245,6 +245,8 @@ public partial class FOSDataModel : DbContext
 
     public virtual DbSet<Tbl_SalesClaimMaster> Tbl_SalesClaimMaster { get; set; }
 
+    public virtual DbSet<Tbl_DealerVerification> Tbl_DealerVerification { get; set; }
+
     public virtual DbSet<Tbl_ProductDetail> Tbl_ProductDetail { get; set; }
 
     public virtual DbSet<Tbl_HousingSiteVerification> Tbl_HousingSiteVerification { get; set; }

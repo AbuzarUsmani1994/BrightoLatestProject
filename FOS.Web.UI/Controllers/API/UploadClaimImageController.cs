@@ -16,6 +16,15 @@ namespace FOS.Web.UI.Controllers.API
 
         public Result<SuccessResponse> Post(UploadClaimImageRequest rm)
         {
+            // DocType defaults to "Claims" (existing callers that don't send it get the
+            // original Tbl_SalesClaimMaster behavior below). "DealerVerification" instead
+            // updates Tbl_DealerVerification - it's not in the .edmx, so that branch is
+            // raw ADO.NET rather than an EF query, same split as SalesClaimController.Post.
+            if (rm.DocType == "DealerVerification")
+            {
+                return PostDealerVerification(rm);
+            }
+
             try
             {
                 var claim = db.Tbl_SalesClaimMaster.Where(c => c.ID == rm.ClaimID).FirstOrDefault();
@@ -81,6 +90,68 @@ namespace FOS.Web.UI.Controllers.API
             }
         }
 
+        private Result<SuccessResponse> PostDealerVerification(UploadClaimImageRequest rm)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(rm.Picture))
+                {
+                    return new Result<SuccessResponse>
+                    {
+                        Data = null,
+                        Message = "No image provided",
+                        ResultType = ResultType.Warning,
+                        Exception = null,
+                        ValidationErrors = null
+                    };
+                }
+
+                var dealerVerification = db.Tbl_DealerVerification.Where(d => d.ID == rm.ClaimID).FirstOrDefault();
+                if (dealerVerification == null)
+                {
+                    return new Result<SuccessResponse>
+                    {
+                        Data = null,
+                        Message = "Dealer Verification record not found",
+                        ResultType = ResultType.Warning,
+                        Exception = null,
+                        ValidationErrors = null
+                    };
+                }
+
+                if (!string.IsNullOrEmpty(dealerVerification.Picture))
+                {
+                    TryDeletePhysicalFile(dealerVerification.Picture, rm.ClaimID);
+                }
+
+                // Same RetailerImages folder as the rest of the DealerVerification/Claim
+                // picture handling (see SalesClaimController.PostDealerVerification).
+                dealerVerification.Picture = ConvertIntoByte(rm.Picture, "Claim", DateTime.Now.ToString("dd-MM-yyyy HHmmss").Replace(" ", ""), "RetailerImages");
+                db.SaveChanges();
+
+                return new Result<SuccessResponse>
+                {
+                    Data = null,
+                    Message = "Dealer Verification Image Uploaded Successfully",
+                    ResultType = ResultType.Success,
+                    Exception = null,
+                    ValidationErrors = null
+                };
+            }
+            catch (Exception ex)
+            {
+                Log.Instance.Error(ex, "UploadClaimImage (DealerVerification) API Failed");
+                return new Result<SuccessResponse>
+                {
+                    Data = null,
+                    Message = "Upload Dealer Verification Image API Failed",
+                    ResultType = ResultType.Exception,
+                    Exception = ex,
+                    ValidationErrors = null
+                };
+            }
+        }
+
         // Mirrors SalesClaimController.ConvertIntoByte exactly, so claim images keep
         // being written the same way regardless of which API wrote them.
         private string ConvertIntoByte(string Base64, string DealerName, string SendDateTime, string folderName)
@@ -123,6 +194,9 @@ namespace FOS.Web.UI.Controllers.API
         {
             public int ClaimID { get; set; }
             public string Picture { get; set; }
+            // "Claims" (default/omitted) or "DealerVerification". Existing callers that
+            // don't send this at all get the original Claims behavior, unchanged.
+            public string DocType { get; set; }
         }
     }
 }
