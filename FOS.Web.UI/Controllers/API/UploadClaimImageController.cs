@@ -124,9 +124,10 @@ namespace FOS.Web.UI.Controllers.API
                     TryDeletePhysicalFile(dealerVerification.Picture, rm.ClaimID);
                 }
 
-                // Same RetailerImages folder as the rest of the DealerVerification/Claim
-                // picture handling (see SalesClaimController.PostDealerVerification).
-                dealerVerification.Picture = ConvertIntoByte(rm.Picture, "Claim", DateTime.Now.ToString("dd-MM-yyyy HHmmss").Replace(" ", ""), "RetailerImages");
+                // "Retailer" prefix matches SalesClaimController.PostDealerVerification's own
+                // original upload, so new images follow the same naming as existing ones
+                // rather than introducing a different-looking filename for the same field.
+                dealerVerification.Picture = ConvertIntoByte(rm.Picture, "Retailer", DateTime.Now.ToString("dd-MM-yyyy HHmmss").Replace(" ", ""), "RetailerImages");
                 db.SaveChanges();
 
                 return new Result<SuccessResponse>
